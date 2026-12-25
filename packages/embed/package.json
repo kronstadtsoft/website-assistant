@@ -1,0 +1,22 @@
+{
+  "name": "@website-assistant/embed",
+  "description": "The chat window and the script that puts it on a site.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./messages/ro": "./src/messages/ro.ts"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@website-assistant/core": "workspace:*",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

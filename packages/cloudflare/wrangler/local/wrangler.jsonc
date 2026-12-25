@@ -1,0 +1,13 @@
+// Only for `pnpm dev` and the tests. Never deployed.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "website-assistant-local",
+  "main": "../../src/workers/local.ts",
+  "compatibility_date": "2026-11-15",
+  // Lets this Worker start the timer of another one.
+  "compatibility_flags": ["service_binding_extra_handlers"],
+  "services": [
+    { "binding": "CHAT", "service": "website-assistant-chat" },
+    { "binding": "ADMIN", "service": "website-assistant-admin" }
+  ]
+}

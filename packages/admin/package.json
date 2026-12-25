@@ -1,0 +1,34 @@
+{
+  "name": "@website-assistant/admin",
+  "description": "The panel for staff.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./messages/ro": "./src/messages/ro/ro.ts"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.1",
+    "@website-assistant/core": "workspace:*",
+    "fflate": "0.8.4",
+    "hono": "5.0.5",
+    "qr": "0.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@website-assistant/api": "workspace:*",
+    "@website-assistant/identity": "workspace:*",
+    "vite": "8.4.6"
+  }
+}

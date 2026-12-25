@@ -1,0 +1,143 @@
+.filters {
+  margin-bottom: 1rem;
+}
+/* The list of the search before, until the new one is here. */
+.list[aria-busy="true"] {
+  opacity: 0.6;
+}
+.filters input[type="search"] {
+  flex: 1 1 14rem;
+  max-width: 26rem;
+}
+/* Both days stay together, except on a phone, where there is no room. */
+.filters .days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.filters .day {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+/* Somebody has left it half typed, so the list and the file still have the day before it. */
+.filters .day input:invalid:not(:focus-within) {
+  border-color: var(--bad);
+}
+
+.turn {
+  padding-block: 0.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  scroll-margin-top: 1rem;
+}
+.turn + .turn {
+  padding-top: 1.5rem;
+}
+.turn > .long,
+.trial > output > .long {
+  font-size: 1.0625rem;
+}
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--shade);
+  max-width: 60rem;
+  overflow-wrap: anywhere;
+}
+.sentences {
+  display: grid;
+  gap: 1.25rem;
+}
+.sentences li {
+  display: grid;
+  gap: 0.375rem;
+}
+.sentences li > p:first-child {
+  font-weight: 560;
+}
+.why .soft + h3 {
+  margin-top: 0.75rem;
+}
+.why figure {
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--paper);
+}
+/* A list has a line for each of its points. */
+.why blockquote {
+  white-space: pre-wrap;
+}
+.why figure > p,
+.why figcaption {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.why blockquote + figcaption,
+.why p + blockquote {
+  margin-top: 0.25rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.chips :is(a, span) {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  background: var(--paper);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.chips a:hover {
+  text-decoration: underline;
+}
+
+/* How long each step took, one under the other on the same scale. */
+.steps {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.75rem;
+}
+.steps th {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  color: var(--ink);
+  font-size: inherit;
+}
+.steps td {
+  padding: 0.25rem 0.5rem;
+  width: auto;
+  vertical-align: middle;
+}
+.steps .bar {
+  width: 60%;
+  min-width: 6rem;
+}
+.bar svg {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  fill: var(--edge);
+}
+.steps .bad .bar svg {
+  fill: var(--bad);
+}
+@media (max-width: 40rem) {
+  /* It only repeats the times next to it, and it would push them off a phone. */
+  .steps .bar {
+    display: none;
+  }
+  .steps th {
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+}
+.steps .bad th {
+  color: var(--bad);
+}

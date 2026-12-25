@@ -1,0 +1,82 @@
+{
+  "id": "demo",
+  "settings": {
+    "format": 1,
+    "name": "Atelierul Lin",
+    "locale": "ro",
+    "texts": {
+      "ro": {
+        "scope": "Îți răspund despre reparații, prețuri și program.",
+        "suggestions": [
+          "Cât costă o revizie de bicicletă?",
+          "Ce program aveți sâmbătă?",
+          "Cum fac o programare?"
+        ],
+        "fallback": "Nu am găsit informația asta pe site. Colegii noștri îți pot răspunde."
+      },
+      "en": {
+        "scope": "I can answer questions about repairs, prices and opening hours.",
+        "suggestions": ["How much is a bicycle service?", "What are your hours on Saturday?"],
+        "fallback": "I could not find this on our site. Our team can help you."
+      }
+    },
+    "origins": ["http://localhost:4400"],
+    "contacts": [
+      {
+        "label": "Sună-ne",
+        "href": "tel:+40 700 000 000"
+      },
+      {
+        "label": "Scrie-ne",
+        "href": "mailto:salut@example.com"
+      }
+    ],
+    "privacyUrl": "https://example.com/confidentialitate",
+    "color": "#1b4332",
+    "side": "right",
+    "retentionDays": 30,
+    "caps": {
+      "month": 5,
+      "day": 1,
+      "warnAt": 80
+    },
+    "models": {
+      "writer": "demo",
+      "judge": "demo"
+    }
+  },
+  "texts": [
+    {
+      "title": "Program",
+      "body": "Suntem deschiși de luni până vineri, între 9:00 și 18:00.\n\nSâmbătă avem program între 10:00 și 14:00. Duminica este închis.",
+      "url": "https://example.com/program",
+      "startsAt": null,
+      "endsAt": null,
+      "isExact": false
+    },
+    {
+      "title": "Prețuri pentru revizie",
+      "body": "Revizia de bicicletă costă 150 de lei și include reglajul frânelor și al schimbătoarelor.\n\nPentru biciclete electrice revizia costă 220 de lei.",
+      "url": "https://example.com/preturi",
+      "startsAt": null,
+      "endsAt": null,
+      "isExact": false
+    },
+    {
+      "title": "Programări",
+      "body": "Pentru o programare ne poți suna sau poți completa formularul de pe site. Confirmăm programarea în aceeași zi.\n\nPoți muta programarea cu cel puțin 24 de ore înainte, fără costuri.",
+      "url": "https://example.com/programari",
+      "startsAt": null,
+      "endsAt": null,
+      "isExact": false
+    },
+    {
+      "title": "Garanție",
+      "body": "Oferim garanție de 6 luni pentru manoperă. Piesele au garanția producătorului.",
+      "url": null,
+      "startsAt": null,
+      "endsAt": null,
+      "isExact": true
+    }
+  ]
+}

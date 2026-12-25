@@ -1,0 +1,111 @@
+// Builds the script for the site and the chat page. The names of the assets hold a hash, so browsers can keep them for a year.
+import { cp, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { must } from '@website-assistant/core/must';
+import { type BuildOptions, build as bundle, transform } from 'esbuild';
+
+const KILOBYTE = 1024;
+const TARGET = ['es2022', 'safari17.5', 'chrome123', 'firefox120'];
+const COMMON = {
+  // The hash in a name depends on this folder, so the same code gets the same name from wherever the build is started.
+  absWorkingDir: import.meta.dirname,
+  bundle: true,
+  minify: true,
+  target: TARGET,
+  legalComments: 'none',
+  jsx: 'automatic',
+  jsxImportSource: 'preact',
+  logLevel: 'warning',
+  format: 'esm',
+} satisfies BuildOptions;
+
+/** In kilobytes: the script as it travels, compressed, and the script of the chat page as it is. */
+export interface Sizes {
+  loader: number;
+  chat: number;
+}
+
+export async function build(): Promise<Sizes> {
+  await rm(inPackage('dist'), { recursive: true, force: true });
+  await cp(inPackage('public'), inPackage('dist'), { recursive: true });
+  const [loader, chat] = await Promise.all([buildLoader(), buildChat()]);
+  return { loader, chat };
+}
+
+async function buildLoader(): Promise<number> {
+  const source = await readFile(inPackage('src/loader/loader.css'), 'utf8');
+  // Only the spaces go. More would round the colours of the shadows.
+  const { code } = await transform(source, {
+    loader: 'css',
+    minifyWhitespace: true,
+    target: TARGET,
+  });
+  const outfile = inPackage('dist/loader.js');
+  await bundle({
+    ...COMMON,
+    entryPoints: [inPackage('src/loader/loader.ts')],
+    outfile,
+    define: { LOADER_CSS: JSON.stringify(code.trim()) },
+  });
+  return kilobytes(gzipSync(await readFile(outfile)).length);
+}
+
+async function buildChat(): Promise<number> {
+  const { metafile } = await bundle({
+    ...COMMON,
+    entryPoints: [
+      { in: inPackage('src/chat/main.tsx'), out: 'chat' },
+      { in: inPackage('src/chat/chat.css'), out: 'chat' },
+    ],
+    outdir: inPackage('dist/assets'),
+    entryNames: '[name]-[hash]',
+    metafile: true,
+  });
+  const files = Object.entries(metafile.outputs).map(([file, { bytes }]) => ({ file, bytes }));
+  const script = must(
+    files.find(({ file }) => file.endsWith('.js')),
+    'the script',
+  );
+  const style = must(
+    files.find(({ file }) => file.endsWith('.css')),
+    'the style sheet',
+  );
+  await writeFile(
+    inPackage('dist/chat.html'),
+    pageWith(addressOf(script.file), addressOf(style.file)),
+  );
+  return kilobytes(script.bytes);
+}
+
+function pageWith(script: string, style: string): string {
+  const head = [
+    '<meta charset="utf-8">',
+    // On a phone the page gets smaller when the keyboard opens, so the field stays above it.
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">',
+    '<meta name="robots" content="noindex">',
+    '<title>Asistent AI</title>',
+    `<link rel="stylesheet" href="${style}">`,
+    `<script type="module" src="${script}"></script>`,
+  ].join('');
+  return `<!doctype html><html lang="ro"><head>${head}</head><body><div id="app"></div></body></html>\n`;
+}
+
+function addressOf(file: string): string {
+  return `/assets/${path.basename(file)}`;
+}
+
+function inPackage(file: string): string {
+  return path.join(import.meta.dirname, file);
+}
+
+function kilobytes(bytes: number): number {
+  return Math.round((bytes / KILOBYTE) * 10) / 10;
+}
+
+if (import.meta.main) {
+  const sizes = await build();
+  console.log(
+    `The script for the site: ${sizes.loader} KB compressed. The chat page: ${sizes.chat} KB.`,
+  );
+}

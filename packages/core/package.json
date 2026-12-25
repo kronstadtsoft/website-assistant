@@ -1,0 +1,35 @@
+{
+  "name": "@website-assistant/core",
+  "description": "The assistant itself: answers, checks, journal, backup. Knows no platform.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./testing/index.ts",
+    "./testing/processor": "./testing/processor.ts",
+    "./testing/shop/*": "./testing/shop/*.ts",
+    "./demo": "./src/demo.ts",
+    "./measuring": "./src/measuring.ts",
+    "./values": "./src/shared/values.ts",
+    "./website-address": "./src/website/address.ts",
+    "./parts": "./src/knowledge/parts.ts",
+    "./contacts": "./src/contacts/contacts.ts",
+    "./fold": "./src/shared/fold.ts",
+    "./must": "./src/shared/must.ts",
+    "./caps": "./src/money/caps.ts",
+    "./alert-text": "./src/alerts/alert-text.ts",
+    "./count": "./src/shared/count.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "tlds": "1.261.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@website-assistant/database": "workspace:*"
+  }
+}

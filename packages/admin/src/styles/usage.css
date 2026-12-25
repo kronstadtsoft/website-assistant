@@ -1,0 +1,180 @@
+.usage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.usage > .top {
+  margin-bottom: 0;
+}
+.usage h2::first-letter {
+  text-transform: uppercase; /* Romanian writes months small, but not at the start */
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 0;
+}
+.figures dt {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.figures dd {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.figures small {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.chart {
+  --gap: 2px;
+  position: relative;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+.legend,
+.column > p {
+  height: 1.5rem;
+}
+.legend {
+  display: flex;
+  gap: 1rem;
+  color: var(--soft);
+}
+.legend > ::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 0.125rem;
+  background: var(--mark);
+}
+.chart .rest {
+  --mark: var(--edge);
+}
+.chart .wait {
+  --mark: var(--wait-mark);
+}
+.chart .bad {
+  --mark: var(--bad-mark);
+}
+.plot,
+.dates {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.plot {
+  height: 10rem;
+  margin-top: 1.25rem;
+  border-block: 1px solid var(--press);
+}
+.scale {
+  position: absolute;
+  transform: translateY(-100%);
+  color: var(--soft);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--gap);
+  height: 100%;
+}
+.column > div {
+  width: calc(100% - var(--gap));
+  max-width: 1.5rem;
+  min-height: 2px;
+  background: var(--mark);
+}
+.column > :first-child:not(p) {
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+/* In the place of the legend. */
+.column > p {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+.column:hover {
+  background: var(--shade);
+}
+.column:hover > p {
+  visibility: visible;
+}
+.chart:has(.column:hover) > .legend {
+  visibility: hidden;
+}
+.dates {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  text-align: center;
+}
+.dates > span {
+  display: grid;
+  justify-content: center;
+}
+
+.numbers {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.numbers th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.numbers :is(th, td) {
+  width: auto;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  text-align: end;
+}
+.numbers :is(th, td):first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.numbers tbody th {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+@media (max-width: 45rem) {
+  /* Both buttons in one line where they fit, and in every line the words begin under the month. */
+  .usage > .top > .row {
+    gap: 0;
+    margin-inline: -1rem;
+  }
+  .usage > .top > .row > .button.quiet:first-child {
+    margin-inline-start: 0;
+  }
+  .figures {
+    gap: 0.75rem 1.75rem;
+  }
+  /* Five columns have to fit, also in a font with wide letters. */
+  .numbers {
+    font-size: 0.875rem;
+  }
+  .numbers :is(th, td):not(:first-child) {
+    padding-inline-start: 0.5rem;
+  }
+  .numbers thead th {
+    font-size: inherit;
+  }
+  /* What happened on a day needs two lines here. */
+  .legend,
+  .column > p {
+    height: 3rem;
+  }
+  .legend {
+    align-items: end;
+  }
+}

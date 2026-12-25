@@ -1,0 +1,38 @@
+// What staff reach, and the timer. With Cloudflare Access, this address must be behind it.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "website-assistant-admin",
+  "main": "../../src/workers/admin.ts",
+  "compatibility_date": "2026-11-15",
+  // With the second one, the reader of a website in the same zone sees what visitors see, and not what only its server shows.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Another address of the same Worker would not be behind Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "../../../admin/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health", "/health/*"]
+  },
+  "triggers": { "crons": ["* * * * *", "*/2 * * * *", "*/5 * * * *", "7 * * * *", "23 2 * * *"] },
+  // Finds what a question means in a site that is too large to be read whole. Without it, only words are compared.
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "website-assistant",
+      "database_id": "local",
+      "migrations_dir": "../../migrations"
+    }
+  ],
+  // For alerts. It is used only when `ALERTS_FROM` is set.
+  "send_email": [{ "name": "EMAIL" }],
+  "r2_buckets": [
+    { "binding": "DELETED", "bucket_name": "website-assistant-deleted", "jurisdiction": "eu" },
+    { "binding": "BACKUPS", "bucket_name": "website-assistant-backups", "jurisdiction": "eu" }
+  ],
+  "ratelimits": [
+    { "name": "PER_SIGN_IN", "namespace_id": "7104", "simple": { "limit": 100, "period": 60 } }
+  ]
+}

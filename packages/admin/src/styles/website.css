@@ -1,0 +1,10 @@
+/* How the reading of the website goes, over the list of its pages. */
+.progress {
+  margin-block: 0.25rem 1.25rem;
+  max-width: 44rem;
+}
+
+/* The state of one page, over its address. */
+main > .states {
+  margin-bottom: 0.5rem;
+}

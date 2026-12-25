@@ -1,0 +1,24 @@
+{
+  "name": "@website-assistant/database",
+  "description": "One store for SQLite (Cloudflare D1) and PostgreSQL.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@website-assistant/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
+  }
+}

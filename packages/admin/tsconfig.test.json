@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2026", "dom", "dom.iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": ["test", "build.ts"]
+}
