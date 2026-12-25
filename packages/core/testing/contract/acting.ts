@@ -129,7 +129,7 @@ export function actingTests(current: Current): void {
     const decisions = Array.from({ length: 20 }, async () =>
       main.texts.publish(actOf(ana), { id: 'a', revision: null, expected: 1 }),
     );
-    const results = [await Promise.allSettled(saves), await Promise.allSettled(decisions)];
+    const results = await Promise.all([Promise.allSettled(saves), Promise.allSettled(decisions)]);
     const done = results.map((all) => all.filter(({ status }) => status === 'fulfilled').length);
     expect(done).toStrictEqual([1, 1]);
     expect(await main.texts.list(SITE)).toMatchObject([{ latest: 2, decided: 2 }]);
