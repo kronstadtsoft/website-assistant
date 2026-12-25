@@ -1,0 +1,250 @@
+// Every rule is on. A rule is off only when it is listed here, with the reason. Nothing in the code may switch a rule off.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "promise",
+    "node",
+    "jsdoc",
+    "react",
+    "jsx-a11y",
+    "vitest"
+  ],
+  // Without "react-perf": it asks for a memo around every small function, list and object that a component passes on.
+  // Our pages are small, and that code would hide what a component does.
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "ignorePatterns": ["**/dist/**", "**/.wrangler/**", "**/.local/**"],
+  "rules": {
+    // Limits that keep a function and a file small enough to read in one go.
+    "complexity": ["error", 10],
+    "id-length": ["error", { "min": 2, "exceptions": ["_", "T"], "properties": "never" }],
+    "max-depth": ["error", 3],
+    "max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": [
+      "error",
+      { "max": 70, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-params": ["error", { "max": 4 }],
+    "max-statements": ["error", 20],
+    "max-classes-per-file": ["error", 3],
+    "unicorn/max-nested-calls": ["error", { "max": 5 }],
+    "import/max-dependencies": ["error", { "max": 15, "ignoreTypeImports": true }],
+    "no-magic-numbers": [
+      "error",
+      {
+        "ignore": [-1, 0, 1, 2, 10, 24, 60, 100, 1000],
+        "ignoreArrayIndexes": true,
+        "ignoreDefaultValues": true,
+        "ignoreEnums": true,
+        "ignoreReadonlyClassProperties": true,
+        "enforceConst": true
+      }
+    ],
+
+    // The variant of the rule that we follow.
+    "curly": ["error", "all"],
+    "one-var": ["error", "never"],
+    "func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "no-plusplus": ["error", { "allowForLoopAfterthoughts": true }],
+    "no-warning-comments": [
+      "error",
+      {
+        "location": "anywhere",
+        "terms": [
+          "todo",
+          "fixme",
+          "xxx",
+          "oxlint-disable",
+          "eslint-disable",
+          "biome-ignore",
+          "@ts-ignore",
+          "@ts-expect-error",
+          "@ts-nocheck"
+        ]
+      }
+    ],
+    "no-void": ["error", { "allowAsStatement": true }],
+    "no-use-before-define": ["error", { "functions": false, "classes": false, "typedefs": false }],
+    "typescript/array-type": ["error", { "default": "array" }],
+    "typescript/explicit-function-return-type": [
+      "error",
+      { "allowExpressions": true, "allowTypedFunctionExpressions": true }
+    ],
+    "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
+    "typescript/method-signature-style": ["error", "property"],
+    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
+    "typescript/return-await": ["error", "in-try-catch"],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": false }
+    ],
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
+    "react/jsx-max-depth": ["error", { "max": 6 }],
+    // The router's `Link` is an ordinary `<a>`.
+    "react/forbid-component-props": [
+      "error",
+      { "forbid": [{ "propName": "className", "allowedFor": ["Link"] }, "style"] }
+    ],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+
+    // Off: it fights TypeScript, which already checks this better.
+    "init-declarations": "off",
+    "no-duplicate-imports": "off",
+    "no-redeclare": "off",
+    "no-undefined": "off",
+    "consistent-return": "off",
+    "react/react-in-jsx-scope": "off",
+    "jsdoc/require-param": "off",
+    "jsdoc/require-param-type": "off",
+    "jsdoc/require-returns": "off",
+    "jsdoc/require-returns-type": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+
+    // Off: it forbids an ordinary part of the language or of the web platform.
+    "no-ternary": "off",
+    "unicorn/no-null": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "promise/avoid-new": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/no-nodejs-modules": "off",
+    "import/no-relative-parent-imports": "off",
+
+    // Off: only taste, or Biome already decides it.
+    "sort-keys": "off",
+    "sort-vars": "off",
+    "sort-imports": "off",
+    "import/consistent-type-specifier-style": "off",
+    "import/exports-last": "off",
+    "import/group-exports": "off",
+    "capitalized-comments": "off",
+    "no-inline-comments": "off",
+    "unicorn/no-nested-ternary": "off",
+    "react/no-multi-comp": "off",
+
+    // Off: it takes every file for a test, also the one that starts a page.
+    "vitest/require-hook": "off",
+
+    // Off: it contradicts a stricter rule that is on.
+    // `promise-function-async` asks for `async` on every function that returns a promise, also without an `await`.
+    "require-await": "off",
+    "typescript/require-await": "off",
+    // `prefer-called-once` asks for the opposite.
+    "vitest/prefer-called-times": "off",
+
+    // Off: the order of steps is the point in the journal, a restore and a crawl. `no-floating-promises` catches the real mistake.
+    "no-await-in-loop": "off",
+
+    // Off: it asks for changing an object in place. We copy, so that nobody's data changes behind their back.
+    "oxc/no-map-spread": "off",
+
+    // Off: the exhaustiveness check does it better. A default would hide a new kind that nobody handled.
+    "default-case": "off"
+  },
+  "overrides": [
+    {
+      "files": ["packages/admin/src/**"],
+      "excludeFiles": ["packages/admin/src/server/use-send.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tanstack/react-query",
+                "importNames": ["useMutation"],
+                "message": "Use `useSend`, which sends one thing at a time."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Vitest: a test reads best as plain steps, and the numbers in it are the example.
+      "files": ["**/test/**", "**/testing/**"],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-statements": "off",
+        "no-magic-numbers": "off",
+        "no-empty-function": "off",
+        "unicorn/no-await-expression-member": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "vitest/consistent-test-it": ["error", { "fn": "it", "withinDescribe": "it" }],
+        "vitest/valid-title": ["error", { "ignoreTypeOfDescribeName": true }],
+        "vitest/max-expects": "off",
+        "vitest/padding-around-after-all-blocks": "off",
+        "vitest/padding-around-all": "off",
+        "vitest/padding-around-before-each-blocks": "off",
+        "vitest/padding-around-expect-groups": "off",
+        "vitest/prefer-expect-resolves": "off",
+        "vitest/no-hooks": "off",
+        "vitest/no-importing-vitest-globals": "off",
+        "vitest/prefer-describe-function-title": "off",
+        "vitest/prefer-expect-assertions": "off",
+        "vitest/prefer-to-be-falsy": "off",
+        "vitest/prefer-to-be-truthy": "off",
+        "vitest/require-test-timeout": "off",
+        "vitest/require-to-throw-message": "off"
+      }
+    },
+    {
+      // Playwright and not Vitest: other names for files and tests, and `use` is no hook of React.
+      "files": ["packages/e2e/**"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise"],
+      "rules": { "typescript/no-unsafe-type-assertion": "error" }
+    },
+    {
+      // The public face of a package, and nowhere else.
+      "files": ["packages/*/src/index.ts", "packages/*/testing/index.ts"],
+      "rules": { "oxc/no-barrel-file": "off" }
+    },
+    {
+      // The tool that reads the file asks for a default export.
+      "files": ["**/*.config.ts", "packages/cloudflare/*/workers/*.ts"],
+      "rules": {
+        "import/no-default-export": "off",
+        "import/no-anonymous-default-export": "off",
+        "unicorn/no-anonymous-default-export": "off"
+      }
+    },
+    {
+      // Commands for a terminal: they print, wait and stop.
+      "files": ["packages/*/scripts/**", "packages/*/build.ts"],
+      "rules": {
+        "no-console": "off",
+        "node/no-process-env": "off",
+        "node/no-sync": "off",
+        "node/no-top-level-await": "off",
+        "unicorn/no-process-exit": "off"
+      }
+    },
+    {
+      // Preact has the names of HTML: `class`, and `focusout`, which unlike `blur` also comes from inside.
+      // `no-sync` is about files on a server, and takes `replaceSync` of a style sheet for one.
+      "files": ["packages/embed/**"],
+      "rules": {
+        "node/no-sync": "off",
+        "react/no-unknown-property": ["error", { "ignore": ["class", "for", "onFocusOut"] }]
+      }
+    }
+  ]
+}

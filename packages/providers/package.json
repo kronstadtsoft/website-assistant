@@ -1,0 +1,23 @@
+{
+  "name": "@website-assistant/providers",
+  "description": "AI providers behind the interfaces of the core.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing/replies": "./testing/replies.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.128",
+    "@ai-sdk/mistral": "4.0.107",
+    "@ai-sdk/openai": "4.0.144",
+    "@website-assistant/core": "workspace:*",
+    "ai": "7.1.20",
+    "zod": "4.6.7"
+  }
+}

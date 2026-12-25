@@ -1,0 +1,90 @@
+// The window that the button opens: the iframe with the chat, and what the visitor sees until it is there.
+import { createButton, ICONS } from './button.ts';
+import { createDialog } from './dialog.ts';
+import { createFrame } from './frame.ts';
+import type { Host } from './host.ts';
+import type { Settings } from './settings.ts';
+import { themeOfPage } from './theme.ts';
+
+export interface ChatWindow {
+  element: HTMLElement;
+  open: () => void;
+  /** Closed and without a chat, as at the start. */
+  reset: () => void;
+}
+
+export function createChatWindow(settings: Settings, host: Host, closed: () => void): ChatWindow {
+  const { words, name } = settings;
+  const status = document.createElement('p');
+  status.role = 'status';
+  // The chat has its own close button. This one is for the time before it is there, or when it never comes.
+  const closeButton = createButton('close', ICONS.close);
+  closeButton.ariaLabel = words.close;
+
+  const { element, show, close } = createDialog(host, whenClosed);
+  element.ariaLabel = words.frame(name);
+  element.tabIndex = -1;
+  element.addEventListener('keydown', (event) => {
+    // Who already writes would scroll the page behind with every space.
+    if (event.target === element && event.key === ' ') {
+      event.preventDefault();
+    }
+  });
+  element.append(status, closeButton);
+  closeButton.addEventListener('click', close);
+
+  const frame = createFrame(settings, {
+    ready() {
+      // Who went on working on the page is left alone.
+      const hasFocus = host.root.activeElement !== null;
+      showChat();
+      closeButton.hidden = true;
+      if (element.open && hasFocus) {
+        frame.focus();
+      }
+    },
+    failed: showChat,
+    late() {
+      status.textContent = words.unavailable;
+    },
+    close,
+  });
+
+  /** It has its own words from now on. */
+  function showChat(): void {
+    element.classList.remove('empty');
+    status.textContent = '';
+  }
+
+  function whenClosed(): void {
+    if (!frame.isReady()) {
+      reset();
+    }
+    closed();
+  }
+
+  function reset(): void {
+    frame.drop();
+    element.removeAttribute('open');
+    element.classList.add('empty');
+    status.textContent = words.opening;
+    closeButton.hidden = false;
+  }
+
+  function open(): void {
+    if (!frame.isLoaded()) {
+      const theme = settings.theme ?? themeOfPage();
+      element.classList.toggle('dark', theme === 'dark');
+      frame.load(status, theme);
+    }
+    show();
+    if (frame.isReady()) {
+      frame.focus();
+    } else {
+      // Not the close button. Who already writes would press it with the first space.
+      element.focus();
+    }
+  }
+
+  return { element, open, reset };
+}

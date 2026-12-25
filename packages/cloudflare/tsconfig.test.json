@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2026", "dom"],
+    "types": ["node"]
+  },
+  "include": ["scripts", "local", "testing", "test", "vitest.config.ts"],
+  "exclude": ["testing/workers"]
+}

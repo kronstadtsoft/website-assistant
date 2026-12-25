@@ -1,0 +1,107 @@
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.125rem;
+}
+th {
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--soft);
+  text-align: start;
+  padding: 0 0.75rem 0.375rem;
+  white-space: nowrap;
+}
+th.end {
+  text-align: end;
+}
+td {
+  padding: 0.6875rem 0.75rem;
+  vertical-align: top;
+}
+td.end {
+  white-space: nowrap;
+}
+td:not(:first-child) > .state {
+  min-width: max-content;
+}
+tbody td:first-child {
+  border-radius: 0.5rem 0 0 0.5rem;
+  width: 99%;
+}
+tbody td:last-child {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+td a {
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+td a:hover {
+  text-decoration: underline;
+}
+/* The whole cell can be pressed, not only the words in it. */
+td:first-child {
+  position: relative;
+}
+td:first-child :is(a, .link)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* Whom an alert reached stands apart from what it said. */
+td > p + .states {
+  margin-top: 0.375rem;
+}
+td strong {
+  font-weight: 600;
+}
+.excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--soft);
+}
+/* The words of a table stand under the title, not a step to the right of it. */
+:is(main, .list) > table {
+  margin-inline: -0.75rem;
+  width: calc(100% + 1.5rem);
+}
+
+@media (min-width: 60.01rem) {
+  tbody tr:hover td {
+    background: var(--shade);
+  }
+}
+
+@media (max-width: 60rem) {
+  /* Only out of sight. A screen reader still says which column each cell belongs to. */
+  :is(main, .list) > table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(main, .list) > table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+  }
+  :is(main, .list) > table tbody tr:hover {
+    background: var(--shade);
+  }
+  :is(main, .list) > table td {
+    padding: 0.125rem 0;
+  }
+  :is(main, .list) > table td:first-child {
+    flex: 1 1 100%;
+  }
+  :is(main, .list) > table td:empty {
+    display: none;
+  }
+}

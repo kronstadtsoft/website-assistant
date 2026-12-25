@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+# Only these packages may run their own install scripts.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: false
+# An older Node is refused at once, and not in the middle of an installation.
+engineStrict: true

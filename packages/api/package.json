@@ -1,0 +1,19 @@
+{
+  "name": "@website-assistant/api",
+  "description": "The HTTP requests of the chat page and of the panel. Knows no platform.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@website-assistant/core": "workspace:*",
+    "hono": "5.0.5",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,46 @@
+# Website Assistant
+
+An AI assistant for any website. It answers visitors only from the pages of the site and from texts that its staff wrote, shows the source, and offers the site's contacts when it has no answer.
+
+**This is an early version.** On websites that it had never seen, it gave a right answer to 93% of the questions that the website answers, and 3% of the answers it gave were wrong. [How that was measured](packages/evals/RESULTS.md)
+
+![The website of a bicycle workshop with the open chat. It says that it is an AI assistant and offers three questions.](docs/images/chat.png)
+
+## Try it
+
+Needs Node 26 or newer, pnpm, and Chrome or Firefox.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+- **Site with the assistant:** http://localhost:4400
+- **Panel for staff:** the link that `pnpm dev` prints at its first start. It makes you the owner. After that, http://localhost:4402
+
+The demo model costs nothing. It answers with sentences from the texts.
+
+For another owner: `pnpm add-owner --local --name "Ana" --email ana@example.com`
+
+## Put it online
+
+You need a Cloudflare account with a domain, and a key of Claude, OpenAI or Mistral.
+
+```bash
+pnpm go-live --chat https://chat.example.com --panel https://panel.example.com
+```
+
+The same command upgrades later. [docs/operating.md](docs/operating.md) has every step, and what to watch, keep and do when something is wrong.
+
+## Read next
+
+- Guide to the panel, for staff: [Romanian](docs/panel.ro.md), [English](docs/panel.en.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md): where things are, and the rules of the code
+- [docs/architecture.md](docs/architecture.md): how it works and why
+- [SECURITY.md](SECURITY.md): how to report a fault, and what is known
+- [CHANGELOG.md](CHANGELOG.md): what is in each release
+- [packages/evals/RESULTS.md](packages/evals/RESULTS.md): how good the answers are, and how to measure them
+
+## Licence
+
+[MIT](LICENSE)

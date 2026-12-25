@@ -1,0 +1,19 @@
+{
+  "name": "@website-assistant/website",
+  "description": "Reads the public pages of a website as plain text.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --testTimeout=20000"
+  },
+  "dependencies": {
+    "@website-assistant/core": "workspace:*",
+    "parse5": "8.1.1",
+    "robots-parser": "3.1.2"
+  }
+}

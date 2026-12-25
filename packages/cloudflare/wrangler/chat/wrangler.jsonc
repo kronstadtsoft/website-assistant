@@ -1,0 +1,31 @@
+// What visitors reach. It has its own address, apart from the panel.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "website-assistant-chat",
+  "main": "../../src/workers/chat.ts",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "../../../embed/dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    // The names of these files hold a hash. Cloudflare serves them by itself, and does not count that as a request.
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  // Finds what a question means in a site that is too large to be read whole. Without it, only words are compared.
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "website-assistant", "database_id": "local" }
+  ],
+  "r2_buckets": [
+    { "binding": "DELETED", "bucket_name": "website-assistant-deleted", "jurisdiction": "eu" }
+  ],
+  "ratelimits": [
+    { "name": "PER_CHAT", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PER_NETWORK", "namespace_id": "7102", "simple": { "limit": 40, "period": 60 } },
+    { "name": "PER_OPENING", "namespace_id": "7103", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

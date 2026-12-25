@@ -1,0 +1,35 @@
+{
+  "name": "@website-assistant/cloudflare",
+  "description": "The two Workers of an installation, and what connects them to Cloudflare.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./embedder": "./src/platform/embedder.ts",
+    "./local/demo": "./local/demo.ts",
+    "./local/servers": "./local/servers.ts",
+    "./testing/channel": "./testing/channel.ts",
+    "./testing/installation": "./testing/installation.ts"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "go-live": "node scripts/go-live.ts",
+    "add-owner": "node scripts/add-owner.ts",
+    "migrations": "node scripts/migrations.ts",
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@website-assistant/api": "workspace:*",
+    "@website-assistant/core": "workspace:*",
+    "@website-assistant/database": "workspace:*",
+    "@website-assistant/identity": "workspace:*",
+    "@website-assistant/providers": "workspace:*",
+    "@website-assistant/website": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

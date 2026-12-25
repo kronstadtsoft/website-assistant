@@ -1,0 +1,21 @@
+/* A tool for reading and correcting texts, so the text is the largest thing on every screen.
+   Black is what you press. Green, amber and red are states and nothing else. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #14181f);
+  --desk: light-dark(#e9edf2, #0d1015);
+  --shade: light-dark(#f1f4f8, #1e242d);
+  --press: light-dark(#dfe5ed, #2c3440);
+  --edge: light-dark(#8390a3, #707d90);
+  --ink: light-dark(#161c26, #eaeff5);
+  --soft: light-dark(#515e71, #a5b1c2);
+  --live: light-dark(#0b6b3a, #7bdca4);
+  --wait: light-dark(#8a4b00, #ffc46b);
+  --bad: light-dark(#b3261e, #ffb4ab);
+  /* In a chart, where amber and red stand on each other. */
+  --wait-mark: light-dark(#d28000, #cc9020);
+  --bad-mark: light-dark(#b3261e, #cf3f3a);
+  --live-bg: light-dark(#d8f3e3, #123524);
+  --wait-bg: light-dark(#ffe9c7, #3d2a0a);
+  --bad-bg: light-dark(#fde0dd, #431715);
+}

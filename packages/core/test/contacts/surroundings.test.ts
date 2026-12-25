@@ -1,0 +1,147 @@
+// A phone number is found whatever stands around it. Each of these has once hidden one.
+import { describe, expect, it } from 'vitest';
+import { phonesIn } from '../../src/contacts/phones.ts';
+import { without } from '../../src/contacts/pieces.ts';
+
+const BEFORE = [
+  '',
+  'Tel. ',
+  '(',
+  'Hotline 24/7 ',
+  'Hotline 24/7: ',
+  '24h ',
+  '7 zile din 7 ',
+  '10:30 ',
+  '9-17 ',
+  '09-17 ',
+  '9-17 / ',
+  '09-17: ',
+  'L-V 9-17, ',
+  '09:00-17:00 ',
+  '09-17:30 ',
+  '010101 ',
+  '10115 ',
+  'București 010101, ',
+  'Dresden 01067 / ',
+  'Roma 00118 ',
+  '06000 / ',
+  '01067 • ',
+  '01067\t',
+  '08001 24/7 ',
+  '09-17 • ',
+  '(09-17) ',
+  'Etaj 05 09:00 ',
+  '1. ',
+  '1) ',
+  '1.',
+  '01. ',
+  'Tel. 1:',
+  'Tel. 1: ',
+  'Madrid 28001 ',
+  'Etaj 2 ',
+  'Et. 2, ap. 14, ',
+  'Str. Lungă 12, ',
+  '25.12.2026 ',
+  '50,00 lei ',
+  '50.00 ',
+];
+const NUMBERS = [
+  '0722123456',
+  '0722 123 456',
+  '0722.123.456',
+  '0722-123-456',
+  '0722/123456',
+  '(0268) 410 440',
+  '021 312 40 00',
+  '+40 722 123 456',
+  '+40722123456',
+  '0040 722 123 456',
+  '+44 20 7946 0958',
+  '020 7946 0958',
+  '07911 123456',
+  '+49 30 123456',
+  '+49 (0)30 1234567',
+  '0049 (0)30 123456',
+  '0044 (0)20 7946 0958',
+  '030 12345-0',
+  '030 12345-7',
+  '98765 43210',
+  '138 1234 5678',
+  '030 12345',
+  '(030) 12345',
+  '030/12345',
+  '98765-43210',
+  '1 (800) 555-0123',
+  '0800 12 34',
+  '612345678',
+  '612 345678',
+  '07700 900 123',
+  '07700 001234',
+  '0161 496 0123',
+  '1.800.555.0123',
+  '+33 1 23 45 67 24',
+  '01 23 45 67 89',
+  '+33 1 23 45 67 89',
+  '+39 06 1234 5678',
+  '612 345 678',
+  '91 555 12 34',
+  '+34 612 345 678',
+  '(415) 555-0123',
+  '+1 415 555 0123',
+  '415-555-0123',
+];
+const BEHIND = [
+  '',
+  '.',
+  ', zilnic',
+  ' (Ana)',
+  ' - Ana',
+  ' int. 12',
+  ' 25.12.2026',
+  ' 24/7',
+  ' 24h',
+  ' 9-17',
+  ' 09-17',
+  ' 9 - 17',
+  ' 09:00-17:00',
+  ' (9-17)',
+  ' Hours: 9-17',
+  ' HOURS: 9-17',
+  ' Ore: 9-17',
+  ' Hours 9-17',
+  ' Hours of operation: 9-17',
+  ' 24 de ore',
+  ' 24 hours',
+  ' 12 hours a day',
+  ' 7 days a week',
+  ' 10115 Berlin',
+  ' 010101 București',
+  ' / 0733 999 888',
+  '/0733999888',
+  ', 0733 999 888',
+  ' 0733 999 888',
+  '/0161 496 0123',
+  ' / 0161 496 0123',
+  '/699123456',
+  '/699 123 456',
+  ', 1. 0733 999 888',
+];
+
+/** What is left of the number when all that was found is taken away. */
+function leftOf(before: string, phone: string, behind: string): string {
+  const text = `${before}${phone}${behind}`;
+  return without(text, phonesIn(text))
+    .slice(before.length, before.length + phone.length)
+    .replaceAll(/\D/gu, '');
+}
+
+describe('a phone number', () => {
+  it.each(NUMBERS)('is found with anything around it: %s', (phone) => {
+    const lost = BEFORE.flatMap((before) =>
+      BEHIND.filter((behind) => leftOf(before, phone, behind) !== '').map(
+        (behind) => `${before}${phone}${behind}`,
+      ),
+    );
+    expect(lost).toStrictEqual([]);
+  });
+});

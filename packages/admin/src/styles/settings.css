@@ -1,0 +1,69 @@
+/* The page is long, so its button stays in sight. */
+.settings > .top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-top: -0.75rem;
+  padding-block: 0.75rem;
+  background: var(--paper);
+}
+.settings > .part {
+  gap: 1.125rem;
+}
+.settings > .part > .soft {
+  margin-top: -0.625rem;
+  font-size: 0.9375rem;
+}
+.settings .notice.stopped {
+  max-width: 40rem;
+}
+.group {
+  display: grid;
+  gap: 1.125rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--shade);
+}
+.group > legend {
+  padding: 0;
+  float: left; /* inside the coloured box, and not on its edge */
+  font-weight: 600;
+}
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.code {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--shade);
+}
+.code > code {
+  overflow-wrap: anywhere;
+}
+.code .button {
+  background: var(--press);
+}
+.field > input[type="color"] {
+  width: 4.5rem;
+  padding: 0.25rem;
+}
+
+@media (max-width: 45rem) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact > .button {
+    justify-self: start;
+    margin-inline-start: -1rem;
+  }
+}

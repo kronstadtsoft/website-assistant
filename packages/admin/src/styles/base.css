@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font:
+    1rem / 1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+button:where([aria-disabled="true"]) {
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+ol,
+ul {
+  list-style: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea {
+  min-height: 2.5rem;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--paper);
+}
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  /* A small arrow down in the colour of the words, which a picture could not have. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(-45deg, transparent 50%, currentcolor 50%);
+  background-size: 0.3125rem 0.3125rem;
+  background-position:
+    right 1.0625rem center,
+    right 0.75rem center;
+  background-repeat: no-repeat;
+}
+input:not([type="radio"], [type="checkbox"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-radius: 0.5rem;
+}
+/* A page of a website can be called by its address, which has no spaces. */
+:is(h1, h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 660;
+  letter-spacing: -0.008em;
+}
+h3 {
+  font-size: 0.9375rem;
+  font-weight: 620;
+  margin-bottom: 0.5rem;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9375em;
+}
+
+[hidden] {
+  display: none !important; /* also for what is a grid */
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  width: max-content;
+  padding: 0.25rem 0;
+}
+
+.soft {
+  color: var(--soft);
+}
+.wrong {
+  color: var(--bad);
+}
+.wrong:empty {
+  display: none;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.end {
+  text-align: end;
+}
+.grow {
+  flex: 1;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.stack {
+  display: grid;
+  gap: 0.5rem;
+}
+.long {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 44rem;
+}
+h2[tabindex]:focus-visible {
+  outline: 0; /* it only tells a screen reader that the step, or the question, is a new one */
+}

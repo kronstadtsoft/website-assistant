@@ -1,0 +1,53 @@
+body {
+  margin: 0;
+  font:
+    18px / 1.6 Georgia,
+    serif;
+  color: #14261d;
+  background: #fff;
+}
+header {
+  background: #1b4332;
+  color: #fff;
+  padding: 72px 8vw 56px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 7vw, 72px);
+  line-height: 1.05;
+  font-weight: 400;
+}
+main {
+  padding: 40px 8vw 160px;
+  max-width: 640px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 24px;
+}
+nav a {
+  color: #fff;
+}
+h2 {
+  font-weight: 400;
+  font-size: 28px;
+  margin: 40px 0 8px;
+}
+footer {
+  padding: 24px 8vw 40px;
+  border-top: 1px solid #cfd8d3;
+}
+footer a {
+  color: #1b4332;
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 4px 24px 4px 0;
+  text-align: left;
+  font-weight: 400;
+}

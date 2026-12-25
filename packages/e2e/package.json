@@ -1,0 +1,20 @@
+{
+  "name": "@website-assistant/e2e",
+  "description": "What people do, in real browsers, against both Workers.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node ../cloudflare/scripts/build.ts && playwright test"
+  },
+  "dependencies": {
+    "@website-assistant/admin": "workspace:*",
+    "@website-assistant/cloudflare": "workspace:*",
+    "@website-assistant/embed": "workspace:*"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1"
+  }
+}
