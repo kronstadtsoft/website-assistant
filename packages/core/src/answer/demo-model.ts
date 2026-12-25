@@ -71,8 +71,7 @@ function check(reading: string, prompt: string): unknown {
 }
 
 function questionIn(prompt: string): string {
-  const found = /<question>\n(?<question>[\s\S]*?)\n<\/question>/u.exec(prompt);
-  return found?.groups?.['question'] ?? '';
+  return insideOf(/<question>\n/u, '\n</question>', prompt)[0] ?? '';
 }
 
 function write(reading: string, question: string): Written {
@@ -91,7 +90,6 @@ function write(reading: string, question: string): Written {
     : { kind: 'unknown', sentences: [] };
 }
 
-const SECTION = /<section by="[a-z]+">\n(?<lines>[\s\S]*?)\n<\/section>/gu;
 /** A heading, or a paragraph with its number and all its lines. */
 const BLOCK = /^(?:#+ (?<heading>.+)|\[(?<number>\d+)\] (?<words>.+(?:\n(?!#|\[\d+\] ).+)*))$/gmu;
 
@@ -103,8 +101,7 @@ interface Read {
 }
 
 function paragraphsIn(reading: string): Read[] {
-  const sections = Array.from(reading.matchAll(SECTION), ({ groups }) => groups?.['lines'] ?? '');
-  return sections.flatMap((lines) => {
+  return insideOf(/<section by="[a-z]+">\n/u, '\n</section>', reading).flatMap((lines) => {
     let above = '';
     return Array.from(lines.matchAll(BLOCK), ({ groups = {} }) => groups).flatMap(
       ({ heading = '', number = '', words = '' }) => {
@@ -113,6 +110,12 @@ function paragraphsIn(reading: string): Read[] {
       },
     );
   });
+}
+
+/** The text of every such tag. */
+function insideOf(opening: RegExp, closing: string, text: string): string[] {
+  const [, ...opened] = text.split(opening);
+  return opened.flatMap((rest) => rest.split(closing, 1));
 }
 
 function sentencesIn(reading: string): (WrittenSentence & { above: string })[] {

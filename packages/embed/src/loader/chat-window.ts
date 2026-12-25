@@ -45,6 +45,7 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
     },
     failed: showChat,
     late() {
+      element.classList.add('late');
       status.textContent = words.unavailable;
     },
     close,
@@ -66,6 +67,7 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
   function reset(): void {
     frame.drop();
     element.removeAttribute('open');
+    element.classList.remove('late');
     element.classList.add('empty');
     status.textContent = words.opening;
     closeButton.hidden = false;

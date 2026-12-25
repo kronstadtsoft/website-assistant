@@ -127,6 +127,10 @@ dialog:focus-visible,
   outline: 3px solid var(--ink);
   outline-offset: -3px;
 }
+/* Not for the moment until the chat is there. Safari shows it after a click too. */
+dialog.empty:not(.late):focus-visible {
+  outline: none;
+}
 
 @media print {
   .open,

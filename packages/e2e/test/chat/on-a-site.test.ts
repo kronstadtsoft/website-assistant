@@ -40,10 +40,15 @@ test('a site that is not on the list gets no chat, and its visitors read that', 
   // The same page, at another address than the one on the list.
   await page.goto(place.addresses.site.replace('127.0.0.1', 'localhost'));
   const { button } = chatOn(page);
-  await button.click();
+  await button.focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByText(window.opening)).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveCSS('outline-style', 'none');
   // The script waits ten seconds for the chat.
   await expect(page.getByText(window.unavailable)).toBeVisible({ timeout: 15_000 });
+  await expect(dialog).toBeFocused();
+  await expect(dialog).toHaveCSS('outline-style', 'solid');
   await page.getByRole('button', { name: window.close }).click();
   await expect(button).toBeFocused();
 });
@@ -61,7 +66,6 @@ test('the keyboard is in the window while the chat is on its way', async ({ plac
   await button.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeFocused();
-  await expect(page.getByRole('dialog')).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
 

@@ -148,13 +148,26 @@
 }
 
 @media (max-width: 45rem) {
-  /* Both buttons in one line, and the words of the first one under the month. */
+  /* Both buttons in one line where they fit, and in every line the words begin under the month. */
   .usage > .top > .row {
     gap: 0;
     margin-inline: -1rem;
   }
+  .usage > .top > .row > .button.quiet:first-child {
+    margin-inline-start: 0;
+  }
   .figures {
     gap: 0.75rem 1.75rem;
+  }
+  /* Five columns have to fit, also in a font with wide letters. */
+  .numbers {
+    font-size: 0.875rem;
+  }
+  .numbers :is(th, td):not(:first-child) {
+    padding-inline-start: 0.5rem;
+  }
+  .numbers thead th {
+    font-size: inherit;
   }
   /* What happened on a day needs two lines here. */
   .legend,

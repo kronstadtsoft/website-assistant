@@ -16,6 +16,7 @@ async function freePort(): Promise<number> {
 describe('the servers of this computer', () => {
   it('pass a request on to the Workers, and their answer back', async () => {
     const workers = createHttpServer((request, response) => {
+      response.setHeader('Content-Type', 'text/plain');
       response.end(`${request.headers.host} asked for ${request.url}`);
     }).listen(0, 'localhost');
     await once(workers, 'listening');

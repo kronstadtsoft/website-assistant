@@ -166,7 +166,7 @@ function inOrder(some: ReadonlySet<Paragraph>): string {
 
 /** An address as people write it, without what only a browser needs. */
 function asWritten(href: string): string {
-  return href.replace(/^(?:tel|mailto):(?<address>[^?]*).*$/iu, '$<address>');
+  return /^(?:tel|mailto):(?<address>[^?]*)/iu.exec(href)?.groups?.['address'] ?? href;
 }
 
 /** What stands beside them in their texts, the nearest first. */
@@ -239,7 +239,7 @@ function withoutNumbers(words: string): string {
 /** What a tag is about cannot close it or open another one. */
 export function asData(text: string): string {
   return text.replaceAll(
-    /<(?=\s*\/?\s*(?:section|site|earlier|question|rejected|answer)\b)/giu,
+    /<(?=\s*(?:\/\s*)?(?:section|site|earlier|question|rejected|answer)\b)/giu,
     '‹',
   );
 }

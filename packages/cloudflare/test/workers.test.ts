@@ -150,7 +150,7 @@ describe('the Workers of an installation', () => {
 
     await files.remove(names);
     expect(await files.list('many/')).toStrictEqual([]);
-  }, 30_000);
+  });
 
   async function panelFile(path: string): Promise<Response> {
     return place.panel(new Request(`http://localhost${path}`));

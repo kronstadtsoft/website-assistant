@@ -71,11 +71,14 @@ export async function drawn(
   };
 }
 
+const ENDS_LINE = /^\/(?:h\d|p|header|output|article|td|th|li)$/u;
+
 /** Two words with nothing but an element between them are read out as one. */
 function textIn(html: string): string {
-  return html
-    .replaceAll(/<!--.*?-->/gu, '')
-    .replaceAll(/<\/(?:h\d|p|header|output|article|td|th|li)>/gu, '\n')
-    .replaceAll(/<[^>]+>/gu, '')
+  return Array.from(
+    html.matchAll(/<(?<tag>[^\s<>]+)(?:\s[^<>]*)?>(?<text>[^<]*)/gu),
+    ({ groups: { tag = '', text = '' } = {} }) => (ENDS_LINE.test(tag) ? `\n${text}` : text),
+  )
+    .join('')
     .replaceAll(/\n+/gu, '\n');
 }

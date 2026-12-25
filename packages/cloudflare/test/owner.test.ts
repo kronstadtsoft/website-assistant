@@ -35,14 +35,14 @@ describe(newOwnerLink, () => {
     expect(await people.list()).toMatchObject([
       { name: ANA.name, email: ANA.email, role: 'owner', admitted: false },
     ]);
-  }, 30_000);
+  });
 
   it('changes nothing at all when somebody already has the address', async () => {
     const { people, audit } = createDatabase(sql, WORKSPACE);
     const before = [await people.list(), await audit.list(null, 10)];
     await expect(newOwnerLink({ ...ANA, name: 'Another' }, PANEL, sql)).rejects.toThrow('taken');
     expect([await people.list(), await audit.list(null, 10)]).toStrictEqual(before);
-  }, 30_000);
+  });
 });
 
 describe('pnpm add-owner', () => {
