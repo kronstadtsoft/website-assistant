@@ -1,4 +1,5 @@
 import { SiteSettings } from '@website-assistant/core';
+import { DEFAULT_LOOK } from '@website-assistant/core/look/choices';
 import { describe, expect, it } from 'vitest';
 import { firstModels, firstSettings, idFrom } from '../src/new-site/first-settings.ts';
 import { originIn } from '../src/parts/typed.ts';
@@ -18,8 +19,20 @@ const SETTINGS: SiteSettings = {
   name: 'Atelierul Lin',
   locale: 'ro',
   texts: {
-    ro: { scope: 'Reparații.', suggestions: ['Cât costă?', 'Unde?'], fallback: 'Nu știu.' },
-    en: { scope: 'Repairs.', suggestions: [], fallback: 'I do not know.' },
+    ro: {
+      scope: 'Reparații.',
+      suggestions: ['Cât costă?', 'Unde?'],
+      fallback: 'Nu știu.',
+      button: 'Întreabă-ne',
+      field: null,
+    },
+    en: {
+      scope: 'Repairs.',
+      suggestions: [],
+      fallback: 'I do not know.',
+      button: null,
+      field: 'Your question',
+    },
   },
   origins: ['https://www.example.com', 'https://example.com'],
   contacts: [
@@ -28,8 +41,7 @@ const SETTINGS: SiteSettings = {
     { label: 'Pagina', href: 'https://example.com/contact' },
   ],
   privacyUrl: null,
-  color: '#1b4332',
-  side: 'left',
+  look: { ...DEFAULT_LOOK, side: 'left', corners: 4 },
   retentionDays: 30,
   models: { writer: 'claude-haiku', judge: 'claude-sonnet' },
   caps: { month: 10.5, day: 1, warnAt: 80 },

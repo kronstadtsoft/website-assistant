@@ -19,11 +19,12 @@ interface Env extends AiEnv {
 }
 
 const answer = serve<Env>('page', (env, { database, keep, failed }) => {
-  const { chats, sites } = database;
+  const { chats, sites, lookFiles } = database;
   const { answerer } = aiFrom(env, database);
   const chat = createChat({
     chats,
     sites,
+    lookFiles,
     deletions: createDeletions(r2(env.DELETED)),
     answerer,
     limiter: rateLimiter({

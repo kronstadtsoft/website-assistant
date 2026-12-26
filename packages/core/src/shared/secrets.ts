@@ -17,6 +17,6 @@ export async function hashOf(secret: string): Promise<string> {
   return toHex(new Uint8Array(digest));
 }
 
-function toHex(bytes: Uint8Array): string {
+export function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(HEX).padStart(2, '0')).join('');
 }

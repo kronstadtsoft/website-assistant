@@ -20,6 +20,8 @@ export interface Table {
   isWanted?: (row: Values, but: { deleted: Deleted; now: number }) => boolean;
   /** What a row becomes in a restore. */
   restored?: (row: Values) => Values;
+  /** How many rows are read at once, where they are large. */
+  rows?: number;
   /** An installation has rows of its own before a restore. Those that are loaded are marked until it has ended. */
   isShared?: true;
 }
@@ -40,9 +42,17 @@ export const TABLES: readonly Table[] = [
   {
     name: 'site_version',
     key: ['site', 'number'],
-    text: ['site', 'settings', 'author'],
+    text: ['site', 'settings', 'with_look', 'author'],
     number: ['number', 'created_at'],
     parent: { table: 'site', column: 'site', knows: 'latest' },
+  },
+  // After the versions that use them, because a file that nothing uses is deleted.
+  {
+    name: 'look_file',
+    key: ['id'],
+    text: ['id', 'data'],
+    number: ['created_at'],
+    rows: 5,
   },
   {
     name: 'site_text',

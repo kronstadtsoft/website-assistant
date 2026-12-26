@@ -1,5 +1,5 @@
 // The window that the button opens: the iframe with the chat, and what the visitor sees until it is there.
-import { createButton, ICONS } from './button.ts';
+import { createButton } from './button.ts';
 import { createDialog } from './dialog.ts';
 import { createFrame } from './frame.ts';
 import type { Host } from './host.ts';
@@ -8,7 +8,11 @@ import { themeOfPage } from './theme.ts';
 
 export interface ChatWindow {
   element: HTMLElement;
+  /** For whoever pressed a button. The focus goes into the chat. */
   open: () => void;
+  /** Without the focus. */
+  show: () => void;
+  close: () => void;
   /** Closed and without a chat, as at the start. */
   reset: () => void;
 }
@@ -18,18 +22,11 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
   const status = document.createElement('p');
   status.role = 'status';
   // The chat has its own close button. This one is for the time before it is there, or when it never comes.
-  const closeButton = createButton('close', ICONS.close);
+  const closeButton = createButton('close', 'close');
   closeButton.ariaLabel = words.close;
 
-  const { element, show, close } = createDialog(host, whenClosed);
-  element.ariaLabel = words.frame(name);
-  element.tabIndex = -1;
-  element.addEventListener('keydown', (event) => {
-    // Who already writes would scroll the page behind with every space.
-    if (event.target === element && event.key === ' ') {
-      event.preventDefault();
-    }
-  });
+  const { element, show: showDialog, close } = createDialog(host, whenClosed);
+  prepare(element, words.frame(name));
   element.append(status, closeButton);
   closeButton.addEventListener('click', close);
 
@@ -73,12 +70,20 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
     closeButton.hidden = false;
   }
 
-  function open(): void {
+  function show(): void {
     if (!frame.isLoaded()) {
       const theme = settings.theme ?? themeOfPage();
-      element.classList.toggle('dark', theme === 'dark');
+      host.use(theme);
       frame.load(status, theme);
     }
+    showDialog();
+    const focused = host.root.activeElement;
+    if (focused instanceof HTMLElement) {
+      focused.blur();
+    }
+  }
+
+  function open(): void {
     show();
     if (frame.isReady()) {
       frame.focus();
@@ -88,5 +93,17 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
     }
   }
 
-  return { element, open, reset };
+  return { element, open, show, close, reset };
+}
+
+function prepare(element: HTMLElement, name: string): void {
+  element.className = 'window';
+  element.ariaLabel = name;
+  element.tabIndex = -1;
+  element.addEventListener('keydown', (event) => {
+    // Who already writes would scroll the page behind with every space.
+    if (event.target === element && event.key === ' ') {
+      event.preventDefault();
+    }
+  });
 }

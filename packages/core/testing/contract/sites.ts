@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 
 import { sampleSettings } from '../samples.ts';
+import { deletedSiteTests } from './deleted-sites.ts';
 import { actOf, type Current, givenOwner, givenSite, SITE } from './given.ts';
+import { lookFileTests } from './look-files.ts';
 
-export function siteTests(current: Current): void {
+function siteTests(current: Current): void {
   it('a new site is on at once, and its name is taken', async () => {
     const { main } = current();
     const owner = await givenSite(main);
@@ -65,3 +67,9 @@ export function siteTests(current: Current): void {
     expect(await other.sites.list()).toHaveLength(1);
   });
 }
+
+export const SITES = {
+  sites: siteTests,
+  'deleting a site': deletedSiteTests,
+  'the files of the looks': lookFileTests,
+};

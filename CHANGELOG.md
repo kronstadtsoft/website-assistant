@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **The assistant looks like your site.** A new page in the panel, **Look**, has colours for light and dark, fonts, the logo, the shape and size of the window, the button and your own CSS. A live preview shows the real chat before you save. [What you can change](docs/look.en.md)
+- **A look can be used again:** start from one of five, copy it from another assistant, or take it to another installation as a file.
+- **A button of your own website can open the chat,** with the attribute `data-assistant-open`.
+- The text of the button and of the field for the question can be changed in each language.
+- The colour and the corner that you chose before stay as they were.
+
 ## 0.2.0
 
 - **The assistant reads websites that show their text only with JavaScript**, such as shops that load their products with it. It opens these pages in a browser at Cloudflare, by itself. [How it works](docs/architecture.md#reading-the-website), and [what it costs](docs/operating.md#settings).

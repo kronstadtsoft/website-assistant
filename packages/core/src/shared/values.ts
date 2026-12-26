@@ -188,6 +188,8 @@ export const MAX_SETTINGS = {
   scope: 200,
   suggestion: 120,
   fallback: 500,
+  button: 30,
+  field: 60,
   contactLabel: 60,
   link: 300,
   /** How many of them. */

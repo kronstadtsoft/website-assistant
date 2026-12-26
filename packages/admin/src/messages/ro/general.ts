@@ -12,6 +12,7 @@ export const general = {
   alerts: 'Alerte',
   history: 'Istoric',
   backups: 'Copii de siguranță',
+  look: 'Aspect',
   settings: 'Setări',
   ai: 'Furnizori AI',
   loading: 'Se încarcă…',

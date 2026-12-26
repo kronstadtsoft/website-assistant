@@ -47,7 +47,12 @@ export {
   type Visitor,
   withdrawn,
 } from './chat/chat-store.ts';
-export { type LoaderConfig, type PublicSite, publicSite } from './chat/public-site.ts';
+export {
+  type LoaderConfig,
+  loaderConfig,
+  type PublicSite,
+  publicSite,
+} from './chat/public-site.ts';
 export type { LimitKind, RateLimiter } from './chat/rate-limiter.ts';
 export {
   type CheckedSentence,
@@ -75,6 +80,10 @@ export type {
 } from './knowledge/text-store.ts';
 export type { Learned, VectorStore } from './knowledge/vector-store.ts';
 export type { Vector } from './knowledge/vectors.ts';
+export { chatCss } from './look/css.ts';
+export { filesOf, Look } from './look/look.ts';
+export { kindOf, type LookFileStore } from './look/look-files.ts';
+export { PackedLook } from './look/packed-look.ts';
 export { createPurse, type MoneyStore, type Purse } from './money/money.ts';
 export type { DayOfUse, MonthOfUse, UsageStore, Use } from './money/usage.ts';
 export { addOwner } from './people/add-owner.ts';
@@ -109,7 +118,7 @@ export {
 } from './shared/time.ts';
 export { NotValidError, parse, written } from './shared/valid.ts';
 export * from './shared/values.ts';
-export { SiteId, SiteSettings } from './site/settings.ts';
+export { SiteId, SiteSettings, StoredSettings, withoutLook } from './site/settings.ts';
 export type { Site, SiteState, SiteStore } from './site/site-store.ts';
 export type { Staff } from './staff/staff.ts';
 export type { WholeText } from './staff/text-desk.ts';

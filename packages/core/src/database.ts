@@ -7,6 +7,7 @@ import type { ChatStore } from './chat/chat-store.ts';
 import type { ChoreStore } from './chores/chore-store.ts';
 import type { TextStore } from './knowledge/text-store.ts';
 import type { VectorStore } from './knowledge/vector-store.ts';
+import type { LookFileStore } from './look/look-files.ts';
 import type { MoneyStore } from './money/money.ts';
 import type { UsageStore } from './money/usage.ts';
 import type { PeopleStore } from './people/people-store.ts';
@@ -22,6 +23,7 @@ import type { WebsiteStore } from './website/website-store.ts';
  */
 export interface Database {
   sites: SiteStore;
+  lookFiles: LookFileStore;
   texts: TextStore;
   vectors: VectorStore;
   websites: WebsiteStore;

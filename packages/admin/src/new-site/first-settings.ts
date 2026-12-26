@@ -1,13 +1,13 @@
 // What a new site starts with. Everything can be changed later, so only what nobody can guess is asked for.
 import type { SiteSettings } from '@website-assistant/core';
 import { fold } from '@website-assistant/core/fold';
+import { DEFAULT_LOOK } from '@website-assistant/core/look/choices';
 import { type Choice, keyProblems } from '../ai/ai-data.ts';
 import { MESSAGES } from '../messages/messages.ts';
 
 const MAX_ID = 40;
 const OTHERS = /[^a-z0-9]+/gu;
 const OUTER = /^-+|-+$/gu;
-const COLOR = '#1f3b57';
 const RETENTION_DAYS = 30;
 const CAPS = { month: 10, day: 1, warnAt: 80 };
 
@@ -38,12 +38,19 @@ export function firstSettings({
     format: 1,
     name,
     locale,
-    texts: { [locale]: { scope: own.scope(name), suggestions: [], fallback: own.fallback } },
+    texts: {
+      [locale]: {
+        scope: own.scope(name),
+        suggestions: [],
+        fallback: own.fallback,
+        button: null,
+        field: null,
+      },
+    },
     origins: [origin],
     contacts: [],
     privacyUrl: null,
-    color: COLOR,
-    side: 'right',
+    look: DEFAULT_LOOK,
     retentionDays: RETENTION_DAYS,
     models,
     caps: CAPS,

@@ -9,8 +9,8 @@ export function Intro({ view }: { view: View }): JSX.Element {
   const { words, texts } = language;
   return (
     <section class="intro">
-      <p>
-        <strong>{words.notice}</strong> {texts.scope}
+      <p class="scope">
+        <strong class="notice">{words.notice}</strong> {texts.scope}
       </p>
       {state.turns.length === 0 && (
         <>
@@ -33,7 +33,7 @@ function Suggestions({ view: { language, conversation } }: { view: View }): JSX.
       <ul>
         {texts.suggestions.map((question) => (
           <li key={question}>
-            <button type="button" onClick={() => conversation.ask(question)}>
+            <button type="button" class="suggestion" onClick={() => conversation.ask(question)}>
               {question}
             </button>
           </li>

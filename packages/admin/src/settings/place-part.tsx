@@ -3,18 +3,16 @@ import { MAX_SETTINGS } from '@website-assistant/core/values';
 import { parseResponse } from 'hono/client';
 import type { ReactNode } from 'react';
 import { words } from '../messages/messages.ts';
-import { Choice } from '../parts/choice.tsx';
 import { CopyButton } from '../parts/copy-button.tsx';
-import { Field } from '../parts/field.tsx';
 import { GrowingText } from '../parts/growing-text.tsx';
 import { Loaded } from '../parts/loaded.tsx';
 import { linesOf, originIn } from '../parts/typed.ts';
 import { staff } from '../server/server.ts';
 import type { PartProps } from './part.ts';
 
-/** On which sites the assistant is, and how it looks there. */
+/** On which sites the assistant is. How it looks there is a page of its own. */
 export function PlacePart({ site, form, onChange }: PartProps & { site: string }): ReactNode {
-  const { origins, color, side } = form;
+  const { origins } = form;
   return (
     <section className="part">
       <h2>{words.settings.place}</h2>
@@ -28,21 +26,6 @@ export function PlacePart({ site, form, onChange }: PartProps & { site: string }
       />
       <p className="soft">{words.settings.originsHelp}</p>
       <Code site={site} />
-      <Field
-        label={words.settings.fields.color}
-        type="color"
-        value={color}
-        onChange={(next) => onChange({ color: next })}
-      />
-      <Choice
-        label={words.settings.fields.side}
-        value={side}
-        options={[
-          { value: 'left', name: words.settings.left },
-          { value: 'right', name: words.settings.right },
-        ]}
-        onChange={(next) => onChange({ side: next })}
-      />
     </section>
   );
 }

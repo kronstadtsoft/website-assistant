@@ -19,12 +19,12 @@ export function Answer({ view, turn, answer }: AnswerProps): JSX.Element {
   if (isAnswered(answer)) {
     return (
       <>
-        <p class="text" itemScope itemType="https://schema.org/Answer">
+        <p class="answer" itemScope itemType="https://schema.org/Answer">
           <link itemProp="digitalSourceType" href={BY_AI} />
           <span itemProp="text">{text}</span>
         </p>
         <Sources sources={answer.sources} words={words} />
-        <div class="rate">
+        <div class="rating">
           {[true, false].map((value) => {
             const isChosen = answer.helpful === value;
             return (
@@ -47,7 +47,7 @@ export function Answer({ view, turn, answer }: AnswerProps): JSX.Element {
   }
   return (
     <>
-      <p class="text">{text}</p>
+      <p class="answer">{text}</p>
       <Contacts contacts={contactsFor(turn, site)} label={words.contact} />
     </>
   );

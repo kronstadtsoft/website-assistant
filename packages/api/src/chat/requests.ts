@@ -4,6 +4,7 @@ import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 import { changesOnlyFrom, noLargerThan } from '../shared/guards.ts';
 import { valid } from '../shared/valid.ts';
+import { FILES } from './pages.ts';
 
 const MAX_BODY = 16_384;
 const MAX_LOCALE = 20;
@@ -44,7 +45,7 @@ export function createRequests(deps: RequestDeps): Hono {
 
   requests.get('/:site', async (context) => {
     const site = await chat.site(context.req.param('site'));
-    return site ? context.json(publicSite(site)) : refuseChat(context, 'closed');
+    return site ? context.json(publicSite(site, FILES)) : refuseChat(context, 'closed');
   });
 
   requests.post('/:site/conversations', valid('json', Opening), async (context) => {

@@ -12,13 +12,15 @@ const sendKey = createSendKey();
 
 export function Composer({ view }: { view: View }): JSX.Element {
   const { site, language, state, conversation } = view;
-  const { words } = language;
+  const { words, texts } = language;
+  const question = texts.field ?? words.question;
   const { draft } = state;
   const { length } = draft.trim();
   const left = site.maxQuestion - length;
   const isNearLimit = left < NEAR_LIMIT;
   return (
     <form
+      class="form"
       onSubmit={(event) => {
         event.preventDefault();
         conversation.send();
@@ -30,8 +32,8 @@ export function Composer({ view }: { view: View }): JSX.Element {
           ref={GROWS_ALONE ? null : (field) => fitToText(field)}
           rows={1}
           value={draft}
-          aria-label={words.question}
-          placeholder={words.question}
+          aria-label={question}
+          placeholder={question}
           aria-invalid={left < 0}
           aria-describedby={isNearLimit ? 'left' : undefined}
           onInput={(event) => conversation.write(event.currentTarget.value)}
@@ -46,6 +48,7 @@ export function Composer({ view }: { view: View }): JSX.Element {
         />
         <button
           type="submit"
+          class="send"
           aria-label={words.send}
           title={words.send}
           disabled={length === 0 || left < 0 || state.isBusy}

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { languageOf } from '../src/chat/language.ts';
 import { SITE } from './browser.ts';
 
-const ROMANIAN = { scope: 'Întreabă.', suggestions: [], fallback: 'Nu știu.' };
+const ROMANIAN = {
+  scope: 'Întreabă.',
+  suggestions: [],
+  fallback: 'Nu știu.',
+  button: null,
+  field: null,
+};
 const ROMANIAN_ONLY = { ...SITE, texts: { ro: ROMANIAN } };
 
 describe(languageOf, () => {

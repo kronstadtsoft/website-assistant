@@ -38,14 +38,14 @@ function SourceLink({
 }): JSX.Element {
   if (url === null) {
     return (
-      <span class="plain">
+      <span class="source">
         <Icon name="page" />
         <span>{title}</span>
       </span>
     );
   }
   return (
-    <a href={url} target="_blank" rel="noreferrer">
+    <a class="source" href={url} target="_blank" rel="noreferrer">
       <Icon name="page" />
       <span>{title}</span>
       <Icon name="out" />

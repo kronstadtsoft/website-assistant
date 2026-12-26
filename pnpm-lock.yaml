@@ -193,15 +193,18 @@ importers:
       '@simplewebauthn/browser':
         specifier: 14.2.0
         version: 14.2.0
-      '@website-assistant/core':
-        specifier: workspace:*
-        version: link:../core
       '@tanstack/react-query':
         specifier: 5.108.9
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: 1.172.1
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@website-assistant/core':
+        specifier: workspace:*
+        version: link:../core
+      '@website-assistant/embed':
+        specifier: workspace:*
+        version: link:../embed
       fflate:
         specifier: 0.8.4
         version: 0.8.4
@@ -218,12 +221,6 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@website-assistant/api':
-        specifier: workspace:*
-        version: link:../api
-      '@website-assistant/identity':
-        specifier: workspace:*
-        version: link:../identity
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4
@@ -233,6 +230,12 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.4.0
         version: 6.4.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@website-assistant/api':
+        specifier: workspace:*
+        version: link:../api
+      '@website-assistant/identity':
+        specifier: workspace:*
+        version: link:../identity
       vite:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)

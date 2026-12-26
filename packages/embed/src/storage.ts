@@ -12,12 +12,12 @@ export interface TabStorage {
 }
 
 /** A browser that blocks storage inside an iframe still gets a working chat, until the page is left. */
-export function openTabStorage(): TabStorage {
+export function openTabStorage(storage: () => Storage = ofBrowser): TabStorage {
   const memory = new Map<string, string>();
 
   function text(key: string): string | null {
     try {
-      return memory.get(key) ?? sessionStorage.getItem(key);
+      return memory.get(key) ?? storage().getItem(key);
     } catch {
       return null;
     }
@@ -27,9 +27,9 @@ export function openTabStorage(): TabStorage {
     memory.delete(key);
     try {
       if (value === '') {
-        sessionStorage.removeItem(key);
+        storage().removeItem(key);
       } else {
-        sessionStorage.setItem(key, value);
+        storage().setItem(key, value);
       }
     } catch {
       if (value !== '') {
@@ -49,4 +49,15 @@ export function openTabStorage(): TabStorage {
       keepText(key, items.length > 0 ? JSON.stringify(items) : '');
     },
   };
+}
+
+function ofBrowser(): Storage {
+  return sessionStorage;
+}
+
+/** For a page that must leave nothing in the browser. */
+export function openMemoryStorage(): TabStorage {
+  return openTabStorage(() => {
+    throw new Error('nothing is kept');
+  });
 }

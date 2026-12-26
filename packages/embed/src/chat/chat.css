@@ -1,508 +1,564 @@
-/* Question and answer read like a page: the question is a heading that stays in view, the answer is plain text, the source belongs to it.
-   The site's colour is used for one thing only: what you can press to ask. */
-:root {
-  color-scheme: light dark;
-  --paper: light-dark(#ffffff, #12171f);
-  --shade: light-dark(#eff3f8, #1d2530);
-  --press: light-dark(#e0e7f0, #2a3442);
-  --edge: light-dark(#8592a6, #6d7b90);
-  --ink: light-dark(#131b27, #ecf1f7);
-  --soft: light-dark(#4c5a6e, #a9b6c7);
-  --wrong: light-dark(#b3261e, #ffb4ab);
-  --question: min(40dvh, 9rem); /* the most that a question covers while it stays in view */
-  --color: #1f4fd1;
-  --on: #ffffff;
-}
-* {
-  box-sizing: border-box;
-  margin: 0;
-}
-html,
-body,
-#app {
-  height: 100%;
-}
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font:
-    1rem / 1.55 system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  -webkit-text-size-adjust: 100%;
-  overflow-wrap: anywhere;
-}
-button,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-  border: 0;
-  background: none;
-  padding: 0;
-  text-align: start;
-}
-button:where(:disabled) {
-  cursor: default;
-  opacity: 0.45;
-}
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-a {
-  color: inherit;
-  text-underline-offset: 0.18em;
-}
-ul {
-  list-style: none;
-  padding: 0;
-}
-svg {
-  width: 1.375rem;
-  height: 1.375rem;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.small {
-  font-size: 0.875rem;
-  color: var(--soft);
-}
-form .small {
-  padding: 0.375rem 0.625rem 0;
-}
-.wrong,
-.small.wrong {
-  color: var(--wrong);
-}
-
-.chat {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  max-width: 44rem;
-  margin: 0 auto;
-  position: relative;
-}
-header {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.625rem 0.625rem 0.5rem 1.25rem;
-  padding-top: max(0.625rem, env(safe-area-inset-top));
-}
-header h1 {
-  flex: 1;
-  min-width: 0;
-  font-size: 1.0625rem;
-  line-height: 1.25;
-  font-weight: 650;
-}
-header h1 span {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--soft);
-}
-.round {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-}
-.round svg {
-  stroke-width: 2.25;
-}
-.round:hover,
-.round[aria-expanded="true"] {
-  background: var(--shade);
-}
-.more {
-  position: relative;
-}
-.sources svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  color: var(--soft);
-}
-.more .round svg {
-  stroke-width: 3.25;
-}
-.menu {
-  position: absolute;
-  z-index: 3;
-  inset-inline-end: 0;
-  top: 3rem;
-  max-height: calc(100dvh - 4.5rem);
-  overflow-y: auto;
-  min-width: min(14rem, calc(100vw - 1.25rem));
-  padding: 0.375rem;
-  border-radius: 0.875rem;
-  background: var(--paper);
-  box-shadow:
-    0 0 0 1px light-dark(rgb(19 27 39 / 0.14), rgb(255 255 255 / 0.2)),
-    0 12px 32px rgb(0 0 0 / 0.22);
-}
-.menu > * {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: 0.5rem;
-  text-decoration: none;
-}
-.ask {
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0 1.25rem 0.5rem;
-  padding: 1rem;
-  border-radius: 0.875rem;
-  background: var(--shade);
-}
-.ask[aria-busy="true"] {
-  opacity: 0.6;
-}
-.ask div {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-.ask button {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border-radius: 0.625rem;
-  background: var(--press);
-  font-weight: 600;
-}
-.ask .danger {
-  background: #b3261e;
-  color: #ffffff;
-}
-
-main {
-  position: relative; /* what is hidden inside must not make the page longer */
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 1.25rem;
-  scrollbar-width: thin;
-}
-main:focus-visible {
-  outline-offset: -3px;
-}
-.intro {
-  padding: 0.5rem 0 0.25rem;
-}
-.intro > .small {
-  margin-top: 1rem;
-}
-.suggestions {
-  margin-top: 1.25rem;
-}
-.before {
-  margin-top: 1rem;
-  padding: 0.875rem 1rem;
-  border-radius: 0.875rem;
-  background: var(--shade);
-}
-.before button {
-  min-height: 2.75rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.suggestions h2,
-.sources h3 {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--soft);
-  margin-bottom: 0.375rem;
-}
-.suggestions li + li {
-  margin-top: 0.375rem;
-}
-.suggestions button {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.75rem;
-  background: var(--shade);
-  font-weight: 550;
-  line-height: 1.35;
-}
-
-.turn {
-  padding-top: 0.75rem;
-}
-.turn :is(a, button) {
-  scroll-margin-top: var(
-    --question
-  ); /* with the keyboard, nothing gets the focus behind the question */
-}
-.turn h2 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 0.625rem 0 0.5rem;
-  background: var(--paper);
-  font-size: 1.1875rem;
-  line-height: 1.3;
-  font-weight: 680;
-  letter-spacing: -0.008em;
-  text-wrap: pretty;
-  max-height: var(--question);
-  overflow-y: auto;
-}
-/* A text that is shown word for word has lines, blank lines and spaces of its own. */
-.text {
-  white-space: pre-wrap;
-}
-.sources {
-  margin-top: 0.875rem;
-}
-.sources li + li {
-  margin-top: 0.375rem;
-}
-.sources a,
-.sources .plain {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem 1rem 0.375rem 0.375rem;
-  background: var(--shade);
-  line-height: 1.3;
-  text-decoration: none;
-  font-size: 0.9375rem;
-}
-.sources a > span:not(.hidden) {
-  flex: 1;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.rate {
-  display: flex;
-  gap: 0.375rem;
-  margin: 0.625rem 0 0 -0.75rem;
-}
-.rate button {
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: 0.625rem;
-  font-size: 0.9375rem;
-  color: var(--soft);
-}
-.contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-.problem > button {
-  margin-top: 0.75rem;
-}
-.contacts a,
-.problem > button,
-.broken button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border-radius: 0.625rem;
-  background: var(--shade);
-  font-weight: 600;
-  text-decoration: none;
-}
-.waiting {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: var(--soft);
-}
-.waiting i {
-  display: inline-block;
-  width: 0.375rem;
-  height: 0.375rem;
-  margin-inline-end: 0.25rem;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 0.125rem;
-  animation: wait 1.2s infinite;
-}
-.waiting i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.waiting i:nth-child(3) {
-  animation-delay: 0.3s;
-  margin-inline-end: 0.625rem;
-}
-.waiting button {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: 0.625rem;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-@keyframes wait {
-  0%,
-  60%,
-  100% {
-    opacity: 0.25;
+/* The rules of the chat page. They are in the layer "base". Colours, sizes and the font are variables that come
+   from the look of the site (`chatCss` in core), and what its owner writes is stronger than every rule here.
+   The names of the classes are in docs/look.en.md, so that owners can rely on them.
+   With "headings", question and answer read like a page: the question is a heading that stays in view, the answer is plain
+   text, the source belongs to it. The accent is used for one thing only: what you can press to ask. */
+@layer base {
+  :root {
+    --question: min(40dvh, 9rem); /* the most that a question covers while it stays in view */
   }
-  30% {
-    opacity: 1;
+  * {
+    box-sizing: border-box;
+    margin: 0;
   }
-}
-.space {
-  height: 1.5rem;
-}
-.edge {
-  position: relative;
-}
-.below {
-  position: absolute;
-  z-index: 2;
-  bottom: 0.5rem;
-  left: 50%;
-  translate: -50%;
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: 1.375rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
-}
-
-form {
-  padding: 0.5rem 1rem 1rem;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
-}
-.field {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.375rem;
-  padding: 0.3125rem;
-  border-radius: 1rem;
-  border: 1px solid var(--edge);
-  background: var(--paper);
-}
-.field:focus-within {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
-}
-textarea {
-  flex: 1;
-  min-width: 0;
-  resize: none;
-  field-sizing: content;
-  border: 0;
-  outline: 0;
-  background: none;
-  padding: 0.625rem 0.625rem;
-  line-height: 1.5;
-  max-height: 10rem;
-}
-textarea:focus-visible {
-  outline: 0;
-} /* the frame around it shows the focus */
-textarea::placeholder {
-  color: var(--soft);
-  opacity: 1;
-}
-.field button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.6875rem;
-  background: var(--color);
-  color: var(--on);
-}
-.field button:disabled {
-  background: var(--press);
-  color: var(--soft);
-  opacity: 1;
-}
-.broken {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1rem;
-  height: 100%;
-  padding: 1.5rem;
-  text-align: center;
-}
-.menu > :where(:not(:disabled)):hover {
-  background: var(--shade);
-}
-.suggestions button:hover {
-  background: var(--press);
-}
-.sources a:hover {
-  background: var(--press);
-}
-.rate button:hover {
-  background: var(--shade);
-}
-.rate button[aria-pressed="true"] {
-  background: var(--press);
-  color: var(--ink);
-  font-weight: 600;
-}
-.contacts a:hover,
-.problem > button:hover,
-.broken button:hover {
-  background: var(--press);
-}
-
-/* On a low screen, or at a high zoom, a question that stays in view would cover its answer. */
-@media (max-height: 30rem) {
-  .turn h2 {
-    position: static;
-    max-height: none;
+  html,
+  body,
+  #app {
+    height: 100%;
   }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem / 1.55 var(--font);
+    -webkit-text-size-adjust: 100%;
+    overflow-wrap: anywhere;
+  }
+  button,
   textarea {
-    max-height: 4.5rem;
+    font: inherit;
+    color: inherit;
   }
-  .ask ~ form {
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+    padding: 0;
+    text-align: start;
+  }
+  button:where(:disabled) {
+    cursor: default;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .small {
+    font-size: 0.875rem;
+    color: var(--soft);
+  }
+  .form .small {
+    padding: 0.375rem 0.625rem 0;
+  }
+  .wrong,
+  .small.wrong {
+    color: var(--wrong);
+  }
+
+  .chat {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 44rem;
+    margin: 0 auto;
+    position: relative;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.625rem 0.5rem 1.25rem;
+    padding-top: max(0.625rem, env(safe-area-inset-top));
+    background: var(--header);
+    color: var(--on-header);
+    /* On its own in a wide tab, the colour goes on to both sides. */
+    border-image: conic-gradient(var(--header) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  .header :focus-visible {
+    outline-color: currentColor;
+  }
+  .logo {
+    flex: none;
+    max-width: 9rem;
+    height: 2rem;
+    margin-inline-end: 0.5rem;
+    object-fit: contain;
+  }
+  [data-theme="dark"] .logo.light,
+  .logo.dark {
     display: none;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .waiting i {
-    animation: none;
+  [data-theme="dark"] .logo.dark {
+    display: block;
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    font-weight: 650;
+  }
+  .title span {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--soft-header);
+  }
+  .tool {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: min(50%, var(--round) * 1.5);
+  }
+  .tool svg {
+    stroke-width: 2.25;
+  }
+  .tool:hover,
+  .tool[aria-expanded="true"] {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .more {
+    position: relative;
+  }
+  .sources svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--soft);
+  }
+  .more .tool svg {
+    stroke-width: 3.25;
+  }
+  .menu {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 0;
+    top: 3rem;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    min-width: min(14rem, calc(100vw - 1.25rem));
+    padding: 0.375rem;
+    border-radius: calc(var(--round) * 0.875);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(19 27 39 / 0.14), rgb(255 255 255 / 0.2)),
+      0 12px 32px rgb(0 0 0 / 0.22);
+  }
+  .menu > * {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: calc(var(--round) * 0.5);
+    text-decoration: none;
+  }
+  .ask {
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 1.25rem 0.5rem;
+    padding: 1rem;
+    border-radius: calc(var(--round) * 0.875);
+    background: var(--shade);
+  }
+  .ask[aria-busy="true"] {
     opacity: 0.6;
   }
-}
-@media (forced-colors: active) {
-  .field button,
-  .suggestions button,
-  .sources a,
-  .contacts a {
-    border: 1px solid;
+  .ask div {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .ask button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: calc(var(--round) * 0.625);
+    background: var(--press);
+    font-weight: 600;
+  }
+  .ask .danger {
+    background: var(--wrong);
+    color: var(--paper);
+  }
+
+  .log {
+    position: relative; /* what is hidden inside must not make the page longer */
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1.25rem;
+    scrollbar-width: thin;
+  }
+  .log:focus-visible {
+    outline-offset: -3px;
+  }
+  .intro {
+    padding: 0.875rem 0 0.25rem;
+  }
+  /* The law asks for this notice, so a rule that hides it does nothing: here, "!important" is stronger than in every later layer. */
+  .log,
+  .intro,
+  .scope,
+  .notice {
+    display: revert !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+  .scope,
+  .notice {
+    position: static !important;
+    color: var(--ink) !important;
+    font-size: 1rem !important;
+  }
+  .intro > .small {
+    margin-top: 1rem;
+  }
+  .suggestions {
+    margin-top: 1.25rem;
+  }
+  .before {
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: calc(var(--round) * 0.875);
+    background: var(--shade);
+  }
+  .before button {
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .suggestions h2,
+  .sources h3 {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--soft);
+    margin-bottom: 0.375rem;
+  }
+  .suggestions li + li {
+    margin-top: 0.375rem;
+  }
+  .suggestion {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: calc(var(--round) * 0.75);
+    background: var(--shade);
+    font-weight: 550;
+    line-height: 1.35;
+  }
+
+  .turn {
+    padding-top: 0.75rem;
+  }
+  .turn :is(a, button) {
+    scroll-margin-top: var(
+      --question
+    ); /* with the keyboard, nothing gets the focus behind the question */
+  }
+  .question {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.625rem 0 0.5rem;
+    background: var(--paper);
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    font-weight: 680;
+    letter-spacing: -0.008em;
+    text-wrap: pretty;
+    max-height: var(--question);
+    overflow-y: auto;
+  }
+  /* A text that is shown word for word has lines, blank lines and spaces of its own. */
+  .answer {
+    white-space: pre-wrap;
+  }
+  .bubbles .question,
+  .bubbles .answer {
+    width: fit-content;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--round);
+  }
+  .bubbles .question {
+    position: static;
+    max-width: 85%;
+    max-height: none;
+    margin: 0 0 0.625rem auto;
+    border-end-end-radius: calc(var(--round) * 0.25);
+    background: var(--accent);
+    color: var(--on);
+    font-size: 1rem;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+  .bubbles .answer {
+    max-width: 92%;
+    border-end-start-radius: calc(var(--round) * 0.25);
+    background: var(--shade);
+  }
+  /* No question stays in view here. */
+  .bubbles .turn :is(a, button) {
+    scroll-margin-top: 0;
+  }
+  .sources {
+    margin-top: 0.875rem;
+  }
+  .sources li + li {
+    margin-top: 0.375rem;
+  }
+  .source {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(var(--round) * 0.375);
+    border-start-end-radius: var(--round);
+    background: var(--shade);
+    line-height: 1.3;
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  a.source > span:not(.hidden) {
+    flex: 1;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .rating {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0.625rem 0 0 -0.75rem;
+  }
+  .rating button {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: calc(var(--round) * 0.625);
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .problem > button {
+    margin-top: 0.75rem;
+  }
+  .contacts a,
+  .problem > button,
+  .broken button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: calc(var(--round) * 0.625);
+    background: var(--shade);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .waiting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--soft);
+  }
+  .waiting i {
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-inline-end: 0.25rem;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.125rem;
+    animation: wait 1.2s infinite;
+  }
+  .waiting i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .waiting i:nth-child(3) {
+    animation-delay: 0.3s;
+    margin-inline-end: 0.625rem;
+  }
+  .waiting button {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: calc(var(--round) * 0.625);
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @keyframes wait {
+    0%,
+    60%,
+    100% {
+      opacity: 0.25;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  .space {
+    height: 1.5rem;
+  }
+  .edge {
+    position: relative;
+  }
+  .below {
+    position: absolute;
+    z-index: 2;
+    bottom: 0.5rem;
+    left: 50%;
+    translate: -50%;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: min(1.375rem, var(--round) * 1.5);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .form {
+    padding: 0.5rem 1rem 1rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .field {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.375rem;
+    padding: 0.3125rem;
+    border-radius: var(--round);
+    border: 1px solid var(--edge);
+    background: var(--paper);
+  }
+  .field:focus-within {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    field-sizing: content;
+    border: 0;
+    outline: 0;
+    background: none;
+    padding: 0.625rem 0.625rem;
+    line-height: 1.5;
+    max-height: 10rem;
+  }
+  textarea:focus-visible {
+    outline: 0;
+  } /* the frame around it shows the focus */
+  textarea::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  .send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: max(0px, var(--round) - 0.3125rem);
+    background: var(--accent);
+    color: var(--on);
+  }
+  .send:disabled {
+    background: var(--press);
+    color: var(--soft);
+    opacity: 1;
+  }
+  .broken {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .menu > :where(:not(:disabled)):hover {
+    background: var(--shade);
+  }
+  .suggestion:hover {
+    background: var(--press);
+  }
+  a.source:hover {
+    background: var(--press);
+  }
+  .rating button:hover {
+    background: var(--shade);
+  }
+  .rating button[aria-pressed="true"] {
+    background: var(--press);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .contacts a:hover,
+  .problem > button:hover,
+  .broken button:hover {
+    background: var(--press);
+  }
+
+  /* On a low screen, or at a high zoom, a question that stays in view would cover its answer. */
+  @media (max-height: 30rem) {
+    .question {
+      position: static;
+      max-height: none;
+    }
+    textarea {
+      max-height: 4.5rem;
+    }
+    .ask ~ .form {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waiting i {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+  @media (forced-colors: active) {
+    .send,
+    .suggestion,
+    .source,
+    .contacts a {
+      border: 1px solid;
+    }
   }
 }

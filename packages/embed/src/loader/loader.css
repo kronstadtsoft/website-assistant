@@ -1,140 +1,155 @@
 /* The button and the window. They live in a shadow root, so the page and these rules do not touch each other.
-   The script sets --sa-color, --sa-on and --sa-zoom, and the places: --sa-bottom and --sa-window-bottom,
-   --sa-left and --sa-window-left, or --sa-right and --sa-window-right. */
-
-/* The rules of the site still reach this outer element, so everything on it is said with !important. */
-:host {
-  all: initial !important;
-  zoom: var(--sa-zoom) !important;
-  display: block !important;
-  position: fixed !important;
-  z-index: 2147483000 !important;
-}
-button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-}
-button[hidden] {
-  display: none;
-}
-svg {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.open {
-  position: fixed;
-  inset: auto var(--sa-right, auto) var(--sa-bottom) var(--sa-left, auto);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px 0 14px;
-  border-radius: 14px;
-  background: var(--sa-color);
-  color: var(--sa-on);
-  font:
-    600 16px / 1.2 system-ui,
-    sans-serif;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.5),
-    0 6px 20px rgb(16 24 40 / 0.24);
-}
-.open:focus-visible {
-  outline: 3px solid var(--sa-on);
-  outline-offset: -6px;
-}
-
-dialog {
-  --paper: #fff;
-  --ink: #131b27;
-  box-sizing: border-box;
-  position: fixed;
-  inset: auto var(--sa-window-right, auto) var(--sa-window-bottom) var(--sa-window-left, auto);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  width: 408px;
-  height: min(680px, 100dvh - var(--sa-window-bottom) - 20px);
-  max-width: none;
-  max-height: none;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    0 0 0 1px rgb(16 24 40 / 0.1),
-    0 20px 60px rgb(16 24 40 / 0.28);
-}
-dialog.dark {
-  --paper: #12171f;
-  --ink: #ecf1f7;
-}
-dialog::backdrop {
-  background: none;
-}
-/* On a small screen the window is the whole screen. */
-dialog.full {
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  border-radius: 0;
-  box-shadow: none;
-}
-p {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  margin: 0;
-  font:
-    16px / 1.5 system-ui,
-    sans-serif;
-}
-iframe {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  color-scheme: normal;
-}
-/* While the chat is not there, the browser's own error page would cover our words. */
-.empty iframe {
-  visibility: hidden;
-}
-.close {
-  position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  right: 10px;
-  display: grid;
-  place-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-}
-dialog:focus-visible,
-.close:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: -3px;
-}
-/* Not for the moment until the chat is there. Safari shows it after a click too. */
-dialog.empty:not(.late):focus-visible {
-  outline: none;
-}
-
-@media print {
-  .open,
-  dialog {
+   The script sets --sa-scheme, --sa-zoom and the places: --sa-left, --sa-right and --sa-bottom of the button, and the
+   same of the window. All other variables come from the look of the site (`buttonCss`).
+   All of it is in the layer "base", so that every rule of the owner is stronger. */
+@layer base {
+  /* The rules of the site still reach this outer element, so everything on it is said with !important. */
+  :host {
+    all: initial !important;
+    zoom: var(--sa-zoom) !important;
+    display: block !important;
+    position: fixed !important;
+    z-index: 2147483000 !important;
+    color-scheme: var(--sa-scheme, light) !important;
+  }
+  button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  button[hidden] {
     display: none;
+  }
+  svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .button {
+    position: fixed;
+    inset: auto var(--sa-right) var(--sa-bottom) var(--sa-left);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px 0 14px;
+    border-radius: calc(var(--round) * 0.875);
+    background: var(--accent);
+    color: var(--on);
+    font: 600 var(--text) / 1.2 var(--font);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.5),
+      0 6px 20px rgb(16 24 40 / 0.24);
+  }
+  .button img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+  .button.round {
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .button.round svg {
+    width: 26px;
+    height: 26px;
+  }
+  .button.round img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .button:focus-visible {
+    outline: 3px solid var(--on);
+    outline-offset: -6px;
+  }
+
+  .window {
+    box-sizing: border-box;
+    position: fixed;
+    inset: auto var(--sa-window-right) var(--sa-window-bottom) var(--sa-window-left);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(var(--width), 100vw - 24px);
+    height: min(var(--height), 100dvh - var(--sa-window-bottom) - 20px);
+    max-width: none;
+    max-height: none;
+    border-radius: var(--round);
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(16 24 40 / 0.1), rgb(255 255 255 / 0.16)),
+      0 20px 60px rgb(16 24 40 / 0.28);
+  }
+  .window::backdrop {
+    background: none;
+  }
+  /* On a small screen the window is the whole screen. */
+  .window.full {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    margin: 0;
+    font: var(--text) / 1.5 var(--font);
+  }
+  iframe {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    color-scheme: normal;
+  }
+  /* While the chat is not there, the browser's own error page would cover our words. */
+  .empty iframe {
+    visibility: hidden;
+  }
+  .close {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    right: 10px;
+    display: grid;
+    place-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .window:focus-visible,
+  .close:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+  /* Not for the moment until the chat is there. Safari shows it after a click too. */
+  .window.empty:not(.late):focus-visible {
+    outline: none;
+  }
+
+  @media print {
+    .button,
+    .window {
+      display: none;
+    }
   }
 }

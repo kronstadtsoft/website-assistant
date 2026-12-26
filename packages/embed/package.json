@@ -5,7 +5,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./messages/ro": "./src/messages/ro.ts"
+    "./messages": "./src/messages/messages.ts",
+    "./messages/ro": "./src/messages/ro.ts",
+    "./messages/window": "./src/messages/window-messages.ts",
+    "./preview": "./src/preview/frame.ts"
   },
   "scripts": {
     "build": "node build.ts",

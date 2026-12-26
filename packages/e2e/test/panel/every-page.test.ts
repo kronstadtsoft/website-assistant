@@ -47,6 +47,12 @@ test('the pages of a site', async ({ place, personAt }) => {
   await owner.getByText(words.conversations.step.write, { exact: true }).waitFor();
   await expectGoodPage(owner, 'conversation');
 
+  await owner.getByRole('link', { name: words.general.look }).click();
+  await owner.getByLabel(words.look.ownDark).check();
+  await owner.getByText(words.look.dark, { exact: true }).waitFor();
+  await expectGoodPage(owner, 'look');
+  await owner.getByRole('button', { name: words.settings.undo }).click();
+
   await owner.getByRole('link', { name: words.general.settings }).click();
   await owner.getByLabel(words.settings.fields.writer).waitFor();
   await expectGoodPage(owner, 'settings');

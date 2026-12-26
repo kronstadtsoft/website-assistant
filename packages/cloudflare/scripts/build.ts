@@ -2,16 +2,17 @@
 import { appendFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { build as buildPanel } from '../../admin/build.ts';
-import { build as buildChatPage } from '../../embed/build.ts';
+import { build as buildChatPage, buildPreview } from '../../embed/build.ts';
 
 const PACKAGES = path.join(import.meta.dirname, '../..');
 /** Cloudflare leaves out what is over this, and says so only in a warning. */
 const MOST_RULES = 100;
-/** One for all addresses, and one for the folder. */
-const OTHER_RULES = 2;
+/** Those in `public/_headers`: one for all addresses, one for the folder, and two for the preview. */
+const OTHER_RULES = 4;
 
 export async function build(): Promise<void> {
   await Promise.all([buildChatPage(), buildPanel()]);
+  await buildPreview(path.join(PACKAGES, 'admin/dist'));
   await Promise.all(['embed', 'admin'].map(async (name) => letBrowsersKeepFiles(name)));
 }
 

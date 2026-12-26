@@ -53,9 +53,14 @@ export function Menu({
             {words.general.conversations}
           </Link>
           {maySet && (
-            <Link to="/sites/$site/settings" params={{ site: current.id }}>
-              {words.general.settings}
-            </Link>
+            <>
+              <Link to="/sites/$site/look" params={{ site: current.id }}>
+                {words.general.look}
+              </Link>
+              <Link to="/sites/$site/settings" params={{ site: current.id }}>
+                {words.general.settings}
+              </Link>
+            </>
           )}
         </>
       )}

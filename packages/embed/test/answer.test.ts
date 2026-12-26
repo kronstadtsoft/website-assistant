@@ -14,7 +14,7 @@ describe(drawAnswer, () => {
     const view = { site: SITE, language: languageOf(SITE, 'ro'), state, conversation };
     const drawn = drawAnswer({ view, turn: last(state.turns), answer });
     // This class is what keeps them on the screen.
-    expect(drawn).toHaveProperty('props.children.0.props.class', 'text');
+    expect(drawn).toHaveProperty('props.children.0.props.class', 'answer');
     expect(drawn).toHaveProperty('props.children.0.props.children.1.props.children', TEXT);
   });
 });
