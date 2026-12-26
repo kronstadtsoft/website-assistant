@@ -86,7 +86,8 @@ test('the keyboard is in the window while the chat is on its way', async ({ plac
 test('a page can have the chat in it, in place of our button', async ({ place, page }) => {
   await place.makeSite('with texts');
   await page.goto(place.addresses.site);
-  const { button, inside, last, question } = chatOn(page);
+  const { button, inside, last } = chatOn(page);
+  const focused = inside.locator(':focus');
   await button.waitFor();
   await page.evaluate(() => {
     document.body.insertAdjacentHTML(
@@ -100,11 +101,11 @@ test('a page can have the chat in it, in place of our button', async ({ place, p
   await page.locator('website-assistant').scrollIntoViewIfNeeded();
   await expect(inside.getByText(words.suggestions)).toBeVisible();
   // Nobody asked for it, so the keyboard stays on the page. And nobody can close a part of a page.
-  await expect(question).not.toBeFocused();
+  await expect(focused).toHaveCount(0);
   await expect(inside.getByRole('button', { name: window.close })).toBeHidden();
   await page.getByRole('button', { name: 'Sâmbăta' }).click();
   await expect(last).toContainText('între 10:00 și 14:00');
-  await expect(question).toBeFocused();
+  await expect(focused).toHaveCount(1);
   await expect(page.locator('iframe')).toBeInViewport({ ratio: 0.9 });
 
   await page.locator('website-assistant').evaluate((element) => {

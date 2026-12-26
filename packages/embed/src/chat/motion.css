@@ -55,7 +55,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* The chat arrives: the paper comes up over the colour, then the welcome and the first questions. */
+    /* The chat arrives: the paper comes up over the colour, then the welcome and the first questions. Only the edge of
+       the paper moves. If the field did, Safari would scroll the website after the cursor of whoever writes already. */
     .arriving .chat {
       background: var(--header);
     }
@@ -64,6 +65,9 @@
     }
     .arriving .sheet {
       animation: come-up 0.7s var(--spring) backwards;
+    }
+    .arriving :is(.log, .form) {
+      animation: appear 0.4s 0.2s backwards;
     }
     .arriving .welcome span {
       animation: rise 0.7s calc(0.12s + var(--i) * 0.05s) var(--spring) backwards;
@@ -179,7 +183,10 @@
 
   @keyframes come-up {
     from {
-      translate: 0 100%;
+      clip-path: inset(100% 0 0 round var(--round) var(--round) 0 0);
+    }
+    to {
+      clip-path: inset(0 round var(--round) var(--round) 0 0);
     }
   }
   @keyframes rise {

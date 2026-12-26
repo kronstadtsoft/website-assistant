@@ -11,6 +11,9 @@ const chrome = {
   launchOptions: { args: ['--disable-features=HttpsUpgrades,MediaRouter,PaintHolding'] },
 };
 
+// With the density of the real phone, Playwright makes the page in an iframe that many times too small.
+const android = { ...chrome, ...devices['Pixel 7'], deviceScaleFactor: 1 };
+
 /** What Firefox does with the storage of an iframe. These are the numbers of its own settings. */
 function firefoxWith(cookieBehavior: number): object {
   const firefoxUserPrefs = { 'network.cookie.cookieBehavior': cookieBehavior };
@@ -43,7 +46,7 @@ export default defineConfig({
     { name: 'chat-firefox', testMatch: CHAT, use: firefoxWith(APART) },
     { name: 'chat-safari', testMatch: CHAT, use: devices['Desktop Safari'] },
     { name: 'chat-iphone', testMatch: CHAT, use: devices['iPhone 15'] },
-    { name: 'chat-android', testMatch: CHAT, use: { ...chrome, ...devices['Pixel 7'] } },
+    { name: 'chat-android', testMatch: CHAT, use: android },
     { name: 'no-storage', testMatch: /no-storage\.test\.ts/u, use: firefoxWith(BLOCKED) },
   ],
 });

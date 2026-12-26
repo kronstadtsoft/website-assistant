@@ -13,12 +13,12 @@ const WIDE = { width: 1280, height: 800 };
  * `dist/results`, for whoever changes how the pages look.
  */
 export async function expectGoodPage(page: Page, name: string): Promise<void> {
-  await atRest(page);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     for (const size of [WIDE, NARROW]) {
       const variant = `${name}, ${colorScheme}, ${size.width}`;
       await page.setViewportSize(size);
+      await atRest(page);
       await page.screenshot({ path: test.info().outputPath(`${variant}.png`), fullPage: true });
       expect(await mistakesOn(page), variant).toStrictEqual([]);
       expect(await pixelsTooWide(page), variant).toBe(0);
