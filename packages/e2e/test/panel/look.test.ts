@@ -135,11 +135,16 @@ test('colours that nobody could read are not saved', async ({ place, personAt })
   await expect(owner.getByText(look.tooClose)).toBeVisible();
   await save.click();
   await expect(ink).toBeFocused();
+  await owner.getByRole('button', { name: words.settings.undo }).click();
+  await expect(ink).toHaveValue('#131b27');
+
+  await owner.getByLabel(look.corners).fill('3');
   await ink.fill('green');
-  await expect(ink).toHaveJSProperty('validationMessage', look.badColor);
-  // It does not stay there for whoever goes on with something else.
-  await ink.press('Tab');
-  await expect(ink).toHaveValue('#cccccc');
+  await save.click();
+  await expect(ink).toBeFocused();
+  await expect(owner.getByText(look.badColor)).toBeVisible();
+  await owner.getByRole('button', { name: words.settings.undo }).click();
+  await expect(ink).toHaveValue('#131b27');
   // Without the hash, as many papers have it.
   await ink.fill('123456');
   await expect(ink).toHaveValue('#123456');

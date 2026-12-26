@@ -18,7 +18,7 @@ Asistentul arată bine și dacă nu schimbi nimic: îți alegi doar culoarea. L�
 | CSS       | orice nu are un câmp al lui                                                                                                                        |
 
 - Un text care nu se poate citi pe fundalul lui nu poate fi salvat.
-- Anunțul că vizitatorul vorbește cu un AI trebuie să rămână, pentru că îl cere legea europeană. CSS-ul tău nu îl schimbă.
+- Anunțul că vizitatorul vorbește cu un AI trebuie să rămână, pentru că îl cere legea europeană. Felurile obișnuite de a-l ascunde cu CSS nu au niciun efect.
 - Butonul de pe site apare cu fontul tău doar dacă site-ul are un font cu același nume. Altfel, fiecare vizitator ar trebui să îl încarce odată cu pagina.
 - Logo-ul poate fi orice imagine. Panoul face din ea un PNG mic.
 

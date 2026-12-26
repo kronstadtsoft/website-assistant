@@ -18,7 +18,7 @@ The assistant looks good without any change: you only choose your colour. The pa
 | CSS     | whatever has no field                                                                                                    |
 
 - Text that nobody could read on its background cannot be saved.
-- The notice that visitors talk to an AI has to stay, because EU law asks for it. Your CSS does not change it.
+- The notice that visitors talk to an AI has to stay, because EU law asks for it. The usual ways to hide it with CSS do nothing.
 - The button on the website shows your own font only when the website has a font with the same name. Otherwise every visitor would have to load it with each page.
 - A logo can be any picture. The panel makes it a small PNG.
 

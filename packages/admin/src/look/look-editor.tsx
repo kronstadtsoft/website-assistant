@@ -28,7 +28,7 @@ export function LookEditor({ site, others }: { site: SiteState; others: SiteStat
         <div>
           <div onFocus={() => setShown('chat')}>
             <StartPart site={site.id} others={others} look={look} onChange={changeLook} />
-            <ColorsPart look={look} onChange={changeLook} />
+            <ColorsPart key={editor.undone} look={look} onChange={changeLook} />
             <TextPart look={look} onChange={changeLook} />
             <WindowPart look={look} onChange={changeLook} />
           </div>

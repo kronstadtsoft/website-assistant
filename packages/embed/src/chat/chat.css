@@ -5,7 +5,7 @@
    text, the source belongs to it. The accent is used for one thing only: what you can press to ask. */
 
 /* The law asks for this notice. "!important" in the first layer is stronger than in every later one, and nobody can add to
-   a layer without a name. So no rule of the owner changes how the notice looks or where it is. */
+   a layer without a name. So a rule of the owner that hides the notice does nothing. */
 @layer {
   .scope,
   .notice {
