@@ -14,7 +14,7 @@ import {
   smallListIn,
   wordsIn,
 } from './elements.ts';
-import { isOffer } from './numbers.ts';
+import { isOffer, isPriceTag } from './numbers.ts';
 import { isOpener } from './openers.ts';
 
 /** Nothing in these is text to read. */
@@ -134,10 +134,11 @@ function isStruck(element: Element): boolean {
   return STRUCK_NAMES.has(element.tagName) || STRUCK.test(attribute(element, 'style') ?? '');
 }
 
-/** It does something, and opens nothing with a text. */
+/** It does something, and opens nothing with a text. Many shops write the price on the button that buys. */
 function isOnlyPressed(element: Element): boolean {
   const href = hrefOf(element);
   const isJump =
     href.startsWith('#') && [href, ...namesOf(element)].some((name) => JUMP.test(name));
-  return (isJump || element.tagName === 'button') && !isOpener(element);
+  const isButton = element.tagName === 'button' && !isPriceTag(ownOf(element).words);
+  return (isJump || isButton) && !isOpener(element);
 }

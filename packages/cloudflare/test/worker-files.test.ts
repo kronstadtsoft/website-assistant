@@ -20,6 +20,7 @@ const SETTINGS: InstallationSettings = {
   ACCESS_TEAM: '',
   ACCESS_AUDIENCE: '',
   WORKERS_AI: 'yes',
+  BROWSER: 'yes',
 };
 const WORKERS: WorkerName[] = ['chat', 'admin'];
 
@@ -94,6 +95,11 @@ describe(writeWorkerFiles, () => {
     },
   );
 
+  it('gives only the panel a browser, because only its timer reads websites', async () => {
+    expect(await configOfWorker('admin')).toHaveProperty('browser.binding', 'BROWSER');
+    expect(await configOfWorker('chat')).not.toHaveProperty('browser');
+  });
+
   it('puts no secret into the settings, and lets nobody else read the file with them', async () => {
     const files = await writeWorkerFiles(folder, 'admin', {
       name: 'shop',
@@ -109,6 +115,7 @@ describe(writeWorkerFiles, () => {
 
   it('leaves out what the installation does not use', async () => {
     expect(await configOfWorker('admin', { WORKERS_AI: 'no' })).not.toHaveProperty('ai');
+    expect(await configOfWorker('admin', { BROWSER: 'no' })).not.toHaveProperty('browser');
     expect(await configOfWorker('admin')).not.toHaveProperty('send_email');
     expect(await configOfWorker('admin', { ALERTS_FROM: 'a@example.com' })).toHaveProperty(
       'send_email',

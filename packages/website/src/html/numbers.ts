@@ -8,6 +8,17 @@ export function isOffer(text: string): boolean {
   return text.search(PRICE) !== -1 && /\p{L}/u.test(text.replaceAll(PRICE, ''));
 }
 
+/** A price with nothing beside it. */
+const ONLY_PRICE = new RegExp(
+  String.raw`^\s*(?:\d[\d.,\s]*${CURRENCY}|[€$£]\s?\d[\d.,]*)\s*$`,
+  'iu',
+);
+
+/** Whether a button says what something costs, such as "from 28 lei". The one of an empty cart says 0. */
+export function isPriceTag(text: string): boolean {
+  return /[1-9]/u.test(text) && (isOffer(text) || ONLY_PRICE.test(text));
+}
+
 /** Stands before raised digits until the whole line is there. */
 const MARK = '\u{E000}';
 

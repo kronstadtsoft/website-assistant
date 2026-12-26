@@ -13,6 +13,7 @@ import {
 import { createAccessIdentity, createPasskeyIdentity } from '@website-assistant/identity';
 import { createWebReader } from '@website-assistant/website';
 import { type AiEnv, aiFrom } from '../platform/ai.ts';
+import { type BrowserRun, openPageWith } from '../platform/browser.ts';
 import { isWithin, networkOf } from '../platform/limits.ts';
 import { notifiersFrom } from '../platform/notifiers.ts';
 import { r2 } from '../platform/r2.ts';
@@ -32,11 +33,14 @@ interface Env extends PanelSettings, AiEnv {
   BACKUPS: R2Bucket;
   PER_SIGN_IN: RateLimit;
   EMAIL: SendEmail;
+  /** Without it, pages that write their text only in the browser have none. */
+  BROWSER?: BrowserRun;
 }
 
 const system = { clock: systemClock, ids: systemIds };
 
 function openOffice(env: Env, database: Database): BackOffice {
+  const { BROWSER: browser } = env;
   return createBackOffice({
     ...system,
     database,
@@ -45,7 +49,10 @@ function openOffice(env: Env, database: Database): BackOffice {
     files: { backups: r2(env.BACKUPS), deleted: r2(env.DELETED) },
     backupKey: neededKey('BACKUP_KEY', env),
     notifiers: notifiersFrom(env),
-    reader: createWebReader(async (url, options) => fetch(url, options)),
+    reader: createWebReader(
+      async (url, options) => fetch(url, options),
+      browser && openPageWith(browser, async (ms) => scheduler.wait(ms)),
+    ),
   });
 }
 

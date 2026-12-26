@@ -1,6 +1,6 @@
 // Decides what is a heading: the headings of the page, and the words that open a part, such as a question or a tab.
 import { aroundOf, type Element, isHidden, wordsIn } from './elements.ts';
-import { isSwitch, isTab } from './openers.ts';
+import { isOpener, isSwitch, isTab } from './openers.ts';
 import { allIn, firstIn, HEADINGS, type Part, partsOf } from './part.ts';
 import { isRealTable } from './table.ts';
 
@@ -82,7 +82,7 @@ function namesAmong(around: Part, parts: Parts): Name[] {
     }
     const part = openedBy(child, parts);
     const isEmpty = isEmptyTab(child, parts);
-    if (part || isEmpty || (child.tag === 'button' && child.letters <= MOST)) {
+    if (part || isEmpty || isControl(child)) {
       return [{ words: child, part, isEmpty }];
     }
     if (levelOf(child) === 0) {
@@ -94,6 +94,11 @@ function namesAmong(around: Part, parts: Parts): Name[] {
     const opened = control && isAll ? openedBy(control, parts) : undefined;
     return [{ words: child, part: opened, isEmpty }];
   });
+}
+
+/** A button that opens something. Others are what a shop sells at a price. */
+function isControl({ tag, element, letters }: Part): boolean {
+  return tag === 'button' && letters <= MOST && isOpener(element);
 }
 
 function isEmptyTab({ element, opens }: Part, parts: Parts): boolean {

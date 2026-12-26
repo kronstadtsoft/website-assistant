@@ -75,6 +75,8 @@ describe('what is left out of a page', () => {
       '<button aria-controls="x">+</button><script id="x">start()</script>',
     ],
     ['the button of a menu', '<button aria-expanded="false">Meniu</button><nav>Acasă</nav>'],
+    ['the button of an empty cart', '<button>Coș 0,00 lei</button>'],
+    ['the button of a filter', '<button>0 - 100 lei</button>'],
   ])('is %s', async (_, part) => {
     expect(await textOf(`<div><p>Deschis zilnic.</p>${part}</div>`)).toBe('Deschis zilnic.');
   });
@@ -121,6 +123,14 @@ describe('what stays on a page', () => {
       '## Închirieri\n\nO zi 25 lei Jumătate de zi 15 lei\n- Cască - 5 lei\n- Pompă - gratuit',
     );
   });
+
+  it.each(['De la 28.00 lei', 'Adaugă în coș 28 lei', '28 lei', '€ 28'])(
+    'is the price on the button of a shop: %s',
+    async (price) => {
+      const page = `<p>Pizza cu ciuperci</p><button><span>${price}</span></button><button>Adaugă</button>`;
+      expect(await textOf(page)).toBe(`Pizza cu ciuperci\n${price}`);
+    },
+  );
 
   it('is also the first choice when that has a price', async () => {
     const select =

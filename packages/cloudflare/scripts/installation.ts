@@ -37,6 +37,7 @@ const Settings = z
     ACCESS_TEAM: Nothing.or(Address).default(''),
     ACCESS_AUDIENCE: z.string().default(''),
     WORKERS_AI: z.enum(['yes', 'no']).default('yes'),
+    BROWSER: z.enum(['yes', 'no']).default('yes'),
   })
   .refine(({ ORIGIN, CHAT_ORIGIN }) => ORIGIN !== CHAT_ORIGIN, { path: ['ORIGIN'] })
   .refine((all) => (all.ACCESS_TEAM === '') === (all.ACCESS_AUDIENCE === ''), {
@@ -54,6 +55,7 @@ const EXPECTED: Record<keyof InstallationSettings, string> = {
   ACCESS_TEAM: 'an address such as https://company.cloudflareaccess.com, or nothing',
   ACCESS_AUDIENCE: 'set together with ACCESS_TEAM, or neither of them',
   WORKERS_AI: 'yes or no',
+  BROWSER: 'yes or no',
 };
 
 const KNOWN = new Map<unknown, string>(Object.entries(EXPECTED));
@@ -130,6 +132,7 @@ ALERTS_WEBHOOK=
 ACCESS_TEAM=
 ACCESS_AUDIENCE=
 WORKERS_AI=yes
+BROWSER=yes
 `;
   // First of all, so that a wrong address leaves no file.
   const settings = parseSettings(text, '');

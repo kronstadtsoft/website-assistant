@@ -18,6 +18,8 @@
   "triggers": { "crons": ["* * * * *", "*/2 * * * *", "*/5 * * * *", "7 * * * *", "23 2 * * *"] },
   // Finds what a question means in a site that is too large to be read whole. Without it, only words are compared.
   "ai": { "binding": "AI" },
+  // Opens the pages of a website that write their text only in the browser.
+  "browser": { "binding": "BROWSER" },
   "d1_databases": [
     {
       "binding": "DB",

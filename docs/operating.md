@@ -14,7 +14,7 @@ Everything runs in your own Cloudflare account: two small programs (Workers), on
 ## Install
 
 ```bash
-git clone --branch v0.1.1 https://github.com/kronstadtsoft/website-assistant.git
+git clone --branch v0.2.0 https://github.com/kronstadtsoft/website-assistant.git
 cd website-assistant
 pnpm install
 pnpm --filter @website-assistant/cloudflare exec wrangler login
@@ -54,6 +54,7 @@ Change them in this file, then run `pnpm go-live`. A change in Cloudflare's dash
 | `ALERTS_WEBHOOK`                 | An incoming webhook of Slack, Google Chat or Mattermost                                                                                                                  |
 | `ACCESS_TEAM`, `ACCESS_AUDIENCE` | Staff sign in with Cloudflare Access and not with passkeys. See [below](#sign-in-with-cloudflare-access)                                                                |
 | `WORKERS_AI`                     | `yes` finds what a question means on a large site, with a model at Cloudflare. It does not always run in the EU. With `no`, large sites are searched by words only |
+| `BROWSER` | `yes` opens the pages that show their text only with scripts in a browser at Cloudflare (Browser Run). A page takes 2 to 6 seconds of it. The paid plan includes 10 hours a month, and more costs 0.09 USD an hour. The free plan has 10 minutes a day. With `no`, such pages have little or no text |
 
 Everything else is in the panel: texts, website, models, spending limits, how long conversations are kept.
 

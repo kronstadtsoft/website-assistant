@@ -16,6 +16,7 @@ import {
 import { textOfPage } from './main-part.ts';
 import { Room, TooLargeError } from './room.ts';
 import type { Block } from './to-text.ts';
+import { uncover } from './windows.ts';
 
 interface Page {
   title: string;
@@ -72,6 +73,9 @@ function read(page: DefaultTreeAdapterTypes.Document, url: string, isStart: bool
   const canonical = named(all, 'link').find((link) => smallListIn(link, 'rel').has('canonical'));
   const sameAs = addressOf(canonical, base);
   const [bodyElement] = named(all, 'body');
+  if (bodyElement) {
+    uncover(bodyElement);
+  }
   const { beside, blocks } = bodyElement
     ? textOfPage(bodyElement, isStart, new Room(MOST_WRITTEN))
     : { beside: [], blocks: [] };

@@ -1,20 +1,27 @@
-// Reads the public pages of a website with plain requests, without running their scripts.
+// Reads the public pages of a website with plain requests. Only a page that is almost empty is opened in a browser too.
 import type { PageRead, Visit, WebReader } from '@website-assistant/core';
 import { pageAddress } from '@website-assistant/core/website-address';
-import { Errand } from './errand.ts';
+import { Errand, isLocal } from './errand.ts';
 import type { Fetched, Wanted } from './fetching.ts';
 import { pageOf } from './html/page.ts';
+import { isAlmostEmpty, type OpenPage, openedPage } from './in-browser.ts';
 import { type Rules, rulesOf, wishesIn } from './rules.ts';
 import { pagesIn } from './sitemap.ts';
 
+/** How large its text and its parts may be is limited apart from this. The rest is often data for scripts. */
+const MOST_BYTES = 5_000_000;
 const PAGE: Wanted = {
   types: new Set(['text/html', 'application/xhtml+xml']),
-  mostBytes: 2_000_000,
+  mostBytes: MOST_BYTES,
 };
 /** Lists call themselves many things, above all when they are packed. */
-const LIST: Wanted = { types: null, mostBytes: 5_000_000 };
+const LIST: Wanted = { types: null, mostBytes: MOST_BYTES };
 
-export function createWebReader(fetch: typeof globalThis.fetch): WebReader {
+/** Without `openPage` there is no browser. */
+export function createWebReader(
+  fetch: typeof globalThis.fetch,
+  openPage: OpenPage | null = null,
+): WebReader {
   return {
     visit(): Visit {
       const known = new Map<string, Promise<Rules | null>>();
@@ -60,7 +67,14 @@ export function createWebReader(fetch: typeof globalThis.fetch): WebReader {
           return rules?.allows(url) ?? true;
         },
         async read(url, isStart) {
-          return resultOf(await ask(url, PAGE, new Errand(fetch, url)), url, isStart);
+          const fetched = await ask(url, PAGE, new Errand(fetch, url));
+          const plain = resultOf(fetched, url, isStart);
+          // What runs on this computer is for nobody else, and a page can send its browser anywhere.
+          if (!openPage || !fetched.ok || !isAlmostEmpty(plain) || isLocal(url)) {
+            return plain;
+          }
+          const read = (text: string): PageRead => resultOf({ ...fetched, text }, url, isStart);
+          return openedPage(url, plain, { openPage, read });
         },
       };
     },

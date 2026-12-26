@@ -3,7 +3,7 @@
 An AI assistant for any website. It answers visitors only from the pages of the site and from texts that its staff wrote, shows the source, and offers the site's contacts when it has no answer.
 
 - **The chat works on any website** with one line of code, on phones and computers, in Romanian and English. It is the same product for everybody: what differs is set in its panel.
-- **Reads the website by itself,** every day or every week, and takes texts that the team adds.
+- **Reads the website by itself,** every day or every week, also pages that show their text only with JavaScript. The team can add its own texts.
 - **Models of Claude, OpenAI or Mistral,** with your own key. You see what it costs, set limits for a day and a month, and get a warning at the share of the monthly limit that you choose.
 - **A panel for the team** with four roles: texts, conversations, spending, alerts, history and backups. Nobody needs to write code.
 - **Made for EU rules:** it always says that it is an AI, keeps its database and files in the EU, and deletes conversations after a time that you choose. Questions go to the AI provider that you pick, and for a large website also to Cloudflare's AI. [More about this](docs/architecture.md#privacy-and-eu-rules)

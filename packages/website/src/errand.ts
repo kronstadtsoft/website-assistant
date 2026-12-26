@@ -43,7 +43,7 @@ export class Errand {
   }
 }
 
-function isLocal(address: string): boolean {
+export function isLocal(address: string): boolean {
   return LOCAL.test(new URL(address).hostname);
 }
 

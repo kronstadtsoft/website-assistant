@@ -76,7 +76,7 @@ export const website = {
     'too large':
       'Pagina are prea mult text. Ce contează din ea se poate scrie ca text, în secțiunea Texte.',
     'no text':
-      'Pagina nu are text în codul ei, de exemplu pentru că îl încarcă abia în browser. Ce contează se poate scrie ca text, în secțiunea Texte.',
+      'Asistentul nu găsește text în pagină, de exemplu pentru că totul este în imagini. Ce contează se poate scrie ca text, în secțiunea Texte.',
     missing: 'Site-ul trimite la această adresă, dar aici nu este nicio pagină.',
     refused:
       'Site-ul nu lasă asistentul să citească pagina. Cine se ocupă de site poate permite accesul pentru „WebsiteAssistant”.',

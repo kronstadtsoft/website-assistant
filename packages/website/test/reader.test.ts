@@ -16,7 +16,7 @@ describe('a page that has no text for us', () => {
     ['turns us away', { status: 403 }, 'refused'],
     ['is broken', { status: 500 }, 'failed'],
     ['is a PDF', { headers: { 'content-type': 'application/pdf' }, body: '%PDF' }, 'not a page'],
-    ['is far too large', { body: `<p>${'x'.repeat(4_000_000)}</p>` }, 'too large'],
+    ['is far too large', { body: `<p>${'x'.repeat(6_000_000)}</p>` }, 'too large'],
     ['has far too many parts', { body: '<b>a</b>'.repeat(40_000) }, 'too large'],
     ['is not there now', { status: 503, headers: { location: '/b' } }, 'failed'],
     ['is only for some, who are led away', { status: 403, headers: { location: '/b' } }, 'refused'],

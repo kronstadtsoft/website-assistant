@@ -74,7 +74,7 @@ export const website: Messages['website'] = {
       'The assistant reads only web pages, not files such as PDFs. What matters in the file can be written as a text.',
     'too large': 'The page has too much text. What matters in it can be written under Texts.',
     'no text':
-      'The page has no text in its code, for example because it loads it only in the browser. What matters can be written under Texts.',
+      'The assistant finds no text on the page, for example because everything is in pictures. What matters can be written under Texts.',
     missing: 'The website leads to this address, but there is no page here.',
     refused:
       'The website does not let the assistant read the page. Whoever runs the website can allow “WebsiteAssistant”.',

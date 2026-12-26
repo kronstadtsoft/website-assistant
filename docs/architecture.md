@@ -43,7 +43,7 @@ This document describes what is built, and why it is so.
 | `Database`                               | `createDatabase(sql, workspace)`, on a `Sql` driver  |
 | `AiProviders`, which gives a `ChatModel` | `createProviders` in `providers`, and the demo model |
 | `Embedder`                               | Workers AI, and the demo one                         |
-| `WebReader`                              | `createWebReader` in `website`                       |
+| `WebReader`                              | `createWebReader` in `website`, with Browser Run     |
 | `BlobStore`                              | R2                                                   |
 | `RateLimiter`                            | Cloudflare's rate limits                             |
 | `Notifiers`                              | Cloudflare's Email Service, and a webhook            |
@@ -114,8 +114,10 @@ The model has no tools and no access to data. **The checks lower the number of w
 ## Reading the website
 
 - The operator gives one address. The assistant reads that page and all that lies under it, every day or every week, and when somebody asks for it. Staff see the state of every page and can leave pages out.
-- **It behaves as a guest.** It follows `robots.txt` and `noindex`, reads two pages at a time, and says its name, `WebsiteAssistant`. It does not run scripts, so a page that is empty without them is shown as a page without text.
-- **It keeps the main text only**, with its headings, lists and tables. Menus, cookie notices and what visitors wrote are left out. Of the start page, what stands around the main text is kept too, without its links, because opening hours and contact details are often in the footer.
+- **It behaves as a guest.** It follows `robots.txt` and `noindex`, reads two pages at a time, and says its name, `WebsiteAssistant`. 
+- **A page that needs a browser gets one.** Every page is first read with a plain request, which is quick and free. If it has fewer than 500 letters of text, Browser Run opens it at Cloudflare, runs its scripts and gives back what they wrote. This happens for any website, with nothing to set. A page that forbids to be read is never opened. When the browser has no time, the page keeps its last text.
+- **What it does not see:** what a page loads only after a click or while somebody scrolls, and a list that is missing on a page with enough other text.
+- **It keeps the main text only**, with its headings, lists and tables. Menus, cookie notices, buttons and what visitors wrote are left out, but a button that shows a price stays. Of the start page, what stands around the main text is kept too, without its links, because opening hours and contact details are often in the footer.
 - **One round goes on over many runs of the timer.** Pages come from the sitemap and from the links of the pages that were read, the start page first. A page on which two runs break off is given up until the next round and shown as one that failed, so that it cannot stop the others.
 - **A page that names another one as its original** (`canonical`) is left out only when that one was read before and has the same title, or when staff left it out. Many websites name a wrong one, and a text that is there twice does less harm than one that is missing.
 - **A page is gone only when that is sure.** If a round could not see everything, such as after a sitemap that could not be read in two tries, it asks the pages that it knows themselves.
@@ -192,7 +194,7 @@ The model has no tools and no access to data. **The checks lower the number of w
 
 ## Privacy and EU rules
 
-- **Location.** Database and buckets are in the EU. Cloudflare is a US company, and a connection can be decrypted outside the EU, so we do not call this EU-only processing. Workers AI runs where Cloudflare has room, also outside the EU. It gets the question, without the personal data that was masked, and the texts. These are public, except a draft that staff try in the panel. An installation that must not use it leaves out the binding `AI`.
+- **Location.** Database and buckets are in the EU. Cloudflare is a US company, and a connection can be decrypted outside the EU, so we do not call this EU-only processing. Workers AI runs where Cloudflare has room, also outside the EU. It gets the question, without the personal data that was masked, and the texts. These are public, except a draft that staff try in the panel. An installation that must not use it leaves out the binding `AI`. Browser Run opens only public pages of the website and gets nothing of visitors. Without the binding `BROWSER`, no page is opened there.
 - **Retention** is 30 days unless the operator chooses otherwise.
 - **What belongs to a visitor.** They can read, download and delete the chat themselves, from its menu. A chat has no name or address in it that we ask for, so somebody who writes to the owner later is found by the day and the words of a question. Staff can then download that conversation or delete it. No restore brings back a deleted one.
 - **Deleting a site.** Only an owner can, and writes its name first. The settings, texts and pages go at once, and nobody finds its conversations any more. The rows of the conversations go in steps of 500, because there can be too many for one transaction, and an hourly timer does what is left. An empty file apart from the database remembers the name for ever, so a restore leaves the site out, and no other site can get this name. Backups that were made before still hold it until they are deleted, after 30 days.
@@ -214,7 +216,7 @@ The model has no tools and no access to data. **The checks lower the number of w
 
 ## Not yet
 
-Pages that need a browser to show their text, custom AI addresses, live handover to a person, voice, a hosted version for many customers.
+Custom AI addresses, live handover to a person, voice, a hosted version for many customers.
 
 ## What was tested
 
@@ -226,7 +228,7 @@ How good the answers and the search are, with the limits that were set before, i
 
 ## Sources
 
-- Cloudflare: [D1 location](https://developers.cloudflare.com/d1/configuration/data-location/), [D1 export of search tables](https://developers.cloudflare.com/changelog/post/2026-11-12-d1-export-virtual-tables/), [Durable Object location](https://developers.cloudflare.com/durable-objects/reference/data-location/), [data localisation by product](https://developers.cloudflare.com/data-localization/compatibility/), [traces and their location](https://developers.cloudflare.com/workers/observability/traces/), [OpenTelemetry export](https://developers.cloudflare.com/workers/observability/opentelemetry-export/), [calls between Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/), [blocked fetch targets](https://developers.cloudflare.com/workers/runtime-apis/fetch/), [Hyperdrive cache](https://developers.cloudflare.com/hyperdrive/concepts/query-caching/), [prices](https://developers.cloudflare.com/workers/platform/pricing/)
+- Cloudflare: [D1 location](https://developers.cloudflare.com/d1/configuration/data-location/), [D1 export of search tables](https://developers.cloudflare.com/changelog/post/2026-11-12-d1-export-virtual-tables/), [Durable Object location](https://developers.cloudflare.com/durable-objects/reference/data-location/), [data localisation by product](https://developers.cloudflare.com/data-localization/compatibility/), [traces and their location](https://developers.cloudflare.com/workers/observability/traces/), [OpenTelemetry export](https://developers.cloudflare.com/workers/observability/opentelemetry-export/), [calls between Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/), [blocked fetch targets](https://developers.cloudflare.com/workers/runtime-apis/fetch/), [Hyperdrive cache](https://developers.cloudflare.com/hyperdrive/concepts/query-caching/), [prices](https://developers.cloudflare.com/workers/platform/pricing/), [Browser Run](https://developers.cloudflare.com/browser-run/pricing/)
 - AI in the EU: [Mistral](https://docs.mistral.ai/inference/regional-inference), [Claude on Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Titan embeddings](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-text-embeddings-v2.html), [Cohere Embed v4](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-cohere-embed-v4.html)
 - AI Act: [Article 50](https://artificialintelligenceact.eu/article/50/), [Commission guidelines](https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems), [code of practice on marking](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content), [the term of schema.org](https://schema.org/TrainedAlgorithmicMediaDigitalSource)
 - Cyber Resilience Act: [Regulation 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), [Commission guidance C(2026) 6013](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-new-guidance-support-timely-cyber-resilience-act-implementation)
