@@ -47,11 +47,13 @@ const PART = {
   white: 0.25,
   deep: 0.3,
 };
-/** How far the colours beside the accent are from it on the colour wheel, in degrees. */
-const TURN = 26;
 /** The colour wheel in sixths: red is at 0, yellow at 1, green at 2 and blue at 4. */
-const SIXTH = 60;
-const YELLOW = 1;
+/** The colour of the sun. Yellow itself looks green as soon as it is darker. */
+const GOLD = 0.8;
+/** From here on, a colour is more green than yellow. */
+const LIME = 1.25;
+/** How far the colours beside the accent are from it. */
+const TURN = 0.43;
 const RED_TO_GREEN = 2;
 const GREEN_TO_BLUE = 4;
 const HALF = 3;
@@ -84,12 +86,12 @@ export function paletteOf({ accent, paper, ink }: Colors): Palette {
   const on = contrast(accent, WHITE) >= contrast(accent, BLACK) ? WHITE : BLACK;
   const withReadable = (from: string): string =>
     mixUntil((one) => contrast(one, on) >= READABLE, { from, to: accent });
-  const lit = turned(accent, TURN);
+  const lit = turned(accent, inSun);
   return {
     accent,
     on,
     bright: withReadable(mix(lit, mix(fullOf(lit), WHITE, PART.white), PART.bright)),
-    deep: withReadable(mix(turned(accent, -TURN), BLACK, PART.deep)),
+    deep: withReadable(mix(turned(accent, inShadow), BLACK, PART.deep)),
     paper,
     shade,
     press,
@@ -154,8 +156,21 @@ function mix(one: string, other: string, part: number): string {
   );
 }
 
-/** The same colour, nearer to yellow, as in the sun, or with less than 0 nearer to blue, as in a shadow. */
-function turned(color: string, degrees: number): string {
+/** Nearer to gold, and not past it. */
+function inSun(place: number): number {
+  const isBeyond = place > GOLD && place <= GREEN_TO_BLUE;
+  const way = isBeyond ? place - GOLD : (GOLD - place + ROUND) % ROUND;
+  const step = Math.min(TURN, way);
+  return isBeyond ? place - step : place + step;
+}
+
+/** Nearer to blue. Yellow goes there by way of red, because a green shadow makes it look ill. */
+function inShadow(place: number): number {
+  return place > LIME && place <= GREEN_TO_BLUE ? place + TURN : place - TURN;
+}
+
+/** The same colour at another place on the wheel. */
+function turned(color: string, move: (place: number) => number): string {
   const parts = PARTS.map(({ start }) => partOf(color, start) / MAX);
   const [red = 0, green = 0, blue = 0] = parts;
   const most = Math.max(...parts);
@@ -168,9 +183,7 @@ function turned(color: string, degrees: number): string {
     [green, RED_TO_GREEN + (blue - red) / range],
     [red, (green - blue) / range],
   ]);
-  const from = sixth.get(most) ?? 0;
-  const isBeyondYellow = from > YELLOW && from <= GREEN_TO_BLUE;
-  const turn = from + (isBeyondYellow ? -degrees : degrees) / SIXTH;
+  const turn = move(sixth.get(most) ?? 0);
   const wheel = [turn, turn - RED_TO_GREEN, turn - GREEN_TO_BLUE].map((place) => {
     const away = Math.abs(((((place + HALF) % ROUND) + ROUND) % ROUND) - HALF);
     return most - range * Math.min(1, Math.max(0, away - 1));

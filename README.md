@@ -12,7 +12,10 @@ An AI assistant for any website. It answers visitors only from the pages of the 
 
 On eight test websites that it had never seen, and with Claude Haiku, it gave a right answer to 93% of the questions that the website answers. [All results, also where it was wrong](packages/evals/RESULTS.md)
 
-![The website of a bicycle workshop with the open chat. It says that it is an AI assistant and offers three questions.](docs/images/chat.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/chat.png" />
+  <img src="docs/images/chat.gif" alt="The website of a bicycle workshop. Its button grows into the chat, which says that it is an AI assistant and offers three questions. One is pressed, and its answer opens with the source under it." />
+</picture>
 
 ## Try it
 
