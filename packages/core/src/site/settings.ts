@@ -32,7 +32,8 @@ const LocaleTexts = z.strictObject({
   suggestions: z.array(written(MAX_SETTINGS.suggestion)).max(MAX_SETTINGS.suggestions),
   /** Shown when the assistant has no answer. The model never writes it. */
   fallback: written(MAX_SETTINGS.fallback),
-  /** On the button that opens the chat, and in the field for the question. Null: our own words. */
+  /** Large at the top of a new chat, on the button that opens it, and in the field. Null: our own words. */
+  greeting: written(MAX_SETTINGS.greeting).nullable().default(null),
   button: written(MAX_SETTINGS.button).nullable().default(null),
   field: written(MAX_SETTINGS.field).nullable().default(null),
 });
@@ -72,17 +73,20 @@ export const StoredSettings = z.preprocess((stored) => {
   return { ...others, look: { colors: { accent: color }, side } };
 }, SiteSettings);
 
-/** The other way round, so that whoever goes back to version 0.2 still has every site. */
-export function withoutLook({ look, texts, ...others }: SiteSettings): object {
+/** What version 0.3 can read, so that whoever goes back to it still has every site, with what is nearest to its look. */
+export function forReleaseBefore({ look, texts, ...others }: SiteSettings): object {
   const known = Object.entries(texts).map(
-    ([locale, { scope, suggestions, fallback }]) =>
-      [locale, { scope, suggestions, fallback }] as const,
+    ([locale, { greeting: _greeting, ...own }]) => [locale, own] as const,
   );
   return {
     ...others,
     texts: Object.fromEntries<object>(known),
-    color: look.colors.accent,
-    side: look.side,
+    look: {
+      ...look,
+      font: look.font === 'modern' ? 'system' : look.font,
+      header: look.header === 'light' ? 'accent' : look.header,
+      questions: look.questions === 'bubble' ? 'bubbles' : look.questions,
+    },
   };
 }
 

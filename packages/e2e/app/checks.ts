@@ -13,6 +13,7 @@ const WIDE = { width: 1280, height: 800 };
  * `dist/results`, for whoever changes how the pages look.
  */
 export async function expectGoodPage(page: Page, name: string): Promise<void> {
+  await atRest(page);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     for (const size of [WIDE, NARROW]) {
@@ -25,6 +26,20 @@ export async function expectGoodPage(page: Page, name: string): Promise<void> {
   }
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize(WIDE);
+}
+
+/** Words that still fade in would count as words that nobody can read. */
+async function atRest(page: Page): Promise<void> {
+  const ended = page.frames().map(async (frame) =>
+    frame.evaluate(async () => {
+      const moving = document
+        .getAnimations()
+        .filter(({ effect }) => effect?.getTiming().iterations !== Infinity);
+      // One that is taken away before its end is over too.
+      await Promise.allSettled(moving.map(async ({ finished }) => finished));
+    }),
+  );
+  await Promise.all(ended);
 }
 
 async function mistakesOn(page: Page): Promise<string[]> {

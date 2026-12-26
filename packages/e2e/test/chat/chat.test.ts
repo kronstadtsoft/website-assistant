@@ -26,6 +26,16 @@ test('answers with its source, and stays when the visitor goes on', async ({ pag
   await expect(chat.last).toContainText('150 de lei');
 });
 
+test('has everything in reach on a low screen, such as a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 300 });
+  const chat = chatOn(page);
+  await chat.open();
+  await expect(chat.question).toBeInViewport({ ratio: 1 });
+  await chat.inside.getByRole('button', { name: QUESTION }).click();
+  await expect(chat.last).toContainText('150 de lei');
+  await expect(chat.inside.getByRole('button', { name: words.send })).toBeInViewport({ ratio: 1 });
+});
+
 test('tells programs which answers a model wrote', async ({ page }) => {
   const chat = chatOn(page);
   const answer = chat.last.locator('[itemtype="https://schema.org/Answer"]');

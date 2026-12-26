@@ -12,8 +12,9 @@ export interface TurnProps {
 
 /** One question, with its answer or with what stands in the way of it. */
 export function Turn({ view, turn }: TurnProps): JSX.Element {
+  const isNew = view.state.arrived === turn.id;
   return (
-    <article class="turn" id={turn.id}>
+    <article class={isNew ? 'turn arrived' : 'turn'} id={turn.id}>
       <h2 class="question">{turn.question}</h2>
       {turn.answer ? (
         <Answer view={view} turn={turn} answer={turn.answer} />
@@ -33,11 +34,11 @@ function Unanswered({ view, turn }: TurnProps): JSX.Element {
     <div class={isWaiting ? 'waiting' : 'problem'}>
       <p>
         {isWaiting && (
-          <>
+          <span class="dots">
             <i />
             <i />
             <i />
-          </>
+          </span>
         )}
         {textOf(turn, language)}
       </p>

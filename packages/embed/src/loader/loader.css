@@ -4,7 +4,7 @@
    All of it is in the layer "base", so that every rule of the owner is stronger. Only what is hidden stays hidden. */
 @layer base {
   /* The rules of the site still reach this outer element, so everything on it is said with !important. */
-  :host {
+  :host(:not(website-assistant)) {
     all: initial !important;
     zoom: var(--sa-zoom) !important;
     display: block !important;
@@ -37,15 +37,17 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
-    padding: 0 18px 0 14px;
+    min-height: 52px;
+    padding: 0 20px 0 16px;
     border-radius: calc(var(--round) * 0.875);
-    background: var(--accent);
+    background:
+      radial-gradient(farthest-side at 20% -20%, var(--light), transparent), var(--accent);
     color: var(--on);
     font: 600 var(--text) / 1.2 var(--font);
     box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.5),
-      0 6px 20px rgb(16 24 40 / 0.24);
+      0 0 0 1px rgb(255 255 255 / 0.4),
+      0 1px 3px rgb(16 24 40 / 0.2),
+      0 8px 28px rgb(16 24 40 / 0.26);
   }
   .button img {
     width: 28px;
@@ -54,11 +56,11 @@
   }
   .button.round {
     justify-content: center;
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     padding: 0;
     border-radius: 50%;
-    overflow: hidden;
+    overflow: clip;
   }
   .button.round svg {
     width: 26px;
@@ -86,12 +88,36 @@
     max-width: none;
     max-height: none;
     border-radius: var(--round);
-    overflow: hidden;
+    overflow: clip;
     background: var(--paper);
     color: var(--ink);
     box-shadow:
-      0 0 0 1px light-dark(rgb(16 24 40 / 0.1), rgb(255 255 255 / 0.16)),
-      0 20px 60px rgb(16 24 40 / 0.28);
+      0 0 0 1px light-dark(rgb(16 24 40 / 0.08), rgb(255 255 255 / 0.16)),
+      0 4px 12px rgb(16 24 40 / 0.08),
+      0 24px 64px rgb(16 24 40 / 0.28);
+  }
+  /* The colour of the button, which goes away while the window grows out of it. */
+  .window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+  /* A place on a page. The site can give it any size with its own rules. */
+  :host(website-assistant) {
+    display: block;
+    height: min(var(--height), 90dvh);
+  }
+  .place {
+    position: relative;
+    height: 100%;
+    border-radius: var(--round);
+    overflow: clip;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px light-dark(rgb(16 24 40 / 0.1), rgb(255 255 255 / 0.16));
   }
   .window::backdrop {
     background: none;
@@ -124,6 +150,12 @@
   .empty iframe {
     visibility: hidden;
   }
+  /* The same colours as at the top of the chat, so that nothing flashes when it comes. */
+  .empty {
+    background:
+      radial-gradient(circle 272px at 96px -32px, var(--light) 15%, transparent), var(--header);
+    color: var(--on-header);
+  }
   .close {
     position: absolute;
     top: max(8px, env(safe-area-inset-top));
@@ -133,12 +165,13 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
+  }
+  .window:not(.empty) .close {
     background: var(--paper);
-    color: var(--ink);
   }
   .window:focus-visible,
   .close:focus-visible {
-    outline: 3px solid var(--ink);
+    outline: 3px solid currentColor;
     outline-offset: -3px;
   }
   /* Not for the moment until the chat is there. Safari shows it after a click too. */
@@ -146,9 +179,65 @@
     outline: none;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .button {
+      transition:
+        scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1),
+        box-shadow 0.2s;
+    }
+    /* Once on a page. Later it is what the window goes back into. */
+    .button.new {
+      animation: arrive 0.6s 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+    .button:hover {
+      scale: 1.04;
+    }
+    .button:active {
+      scale: 0.96;
+    }
+    .button svg {
+      transition: rotate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+    }
+    .button:hover svg {
+      rotate: -8deg;
+    }
+    /* Around its shadow. Closed, it goes back to where it came from. */
+    .window[open] {
+      clip-path: inset(-96px round 96px);
+    }
+    .window:not([open]) {
+      pointer-events: none;
+      clip-path: var(--start);
+      transition:
+        display 0.28s allow-discrete,
+        overlay 0.28s allow-discrete,
+        clip-path 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .window:not([open])::after {
+      opacity: 1;
+      transition: opacity 0.2s;
+    }
+    /* Mostly the chat is there before anybody could read this. */
+    p {
+      animation: appear 0.3s 0.7s backwards;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.6);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
   @media print {
     .button,
-    .window {
+    .window,
+    .place {
       display: none !important;
     }
   }

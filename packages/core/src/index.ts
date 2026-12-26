@@ -118,7 +118,7 @@ export {
 } from './shared/time.ts';
 export { NotValidError, parse, written } from './shared/valid.ts';
 export * from './shared/values.ts';
-export { SiteId, SiteSettings, StoredSettings, withoutLook } from './site/settings.ts';
+export { forReleaseBefore, SiteId, SiteSettings, StoredSettings } from './site/settings.ts';
 export type { Site, SiteState, SiteStore } from './site/site-store.ts';
 export type { Staff } from './staff/staff.ts';
 export type { WholeText } from './staff/text-desk.ts';

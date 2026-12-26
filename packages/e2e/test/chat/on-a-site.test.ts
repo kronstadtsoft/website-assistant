@@ -83,6 +83,64 @@ test('the keyboard is in the window while the chat is on its way', async ({ plac
   await expect(button).toBeFocused();
 });
 
+test('a page can have the chat in it, in place of our button', async ({ place, page }) => {
+  await place.makeSite('with texts');
+  await page.goto(place.addresses.site);
+  const { button, inside, last, question } = chatOn(page);
+  await button.waitFor();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<button data-assistant-ask="Ce program aveți sâmbătă?">Sâmbăta</button><website-assistant></website-assistant>',
+    );
+  });
+  await expect(button).toBeHidden();
+  // It loads when the visitor comes near, and not with every page.
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.locator('website-assistant').scrollIntoViewIfNeeded();
+  await expect(inside.getByText(words.suggestions)).toBeVisible();
+  // Nobody asked for it, so the keyboard stays on the page. And nobody can close a part of a page.
+  await expect(question).not.toBeFocused();
+  await expect(inside.getByRole('button', { name: window.close })).toBeHidden();
+  await page.getByRole('button', { name: 'Sâmbăta' }).click();
+  await expect(last).toContainText('între 10:00 și 14:00');
+  await expect(question).toBeFocused();
+  await expect(page.locator('iframe')).toBeInViewport({ ratio: 0.9 });
+
+  await page.locator('website-assistant').evaluate((element) => {
+    element.remove();
+  });
+  await button.click();
+  await expect(last).toContainText('între 10:00 și 14:00');
+});
+
+test('a form of the website asks what the visitor wrote in it', async ({ place, page }) => {
+  await place.makeSite('with texts');
+  await page.goto(place.addresses.site);
+  const { button, last, inside } = chatOn(page);
+  await button.waitFor();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<form action="/search" data-assistant-ask><input aria-label="Caută"><button>Trimite</button></form>',
+    );
+  });
+  const field = page.getByLabel('Caută');
+  await field.fill(QUESTION);
+  await field.press('Enter');
+  await expect(last.getByRole('heading', { name: QUESTION })).toBeVisible();
+  await expect(last).toContainText('150 de lei');
+  await expect(field).toHaveValue('');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Trimite' })).toBeFocused();
+
+  // Now the chat is there already.
+  await field.fill('Ce program aveți sâmbătă?');
+  await field.press('Enter');
+  await expect(last).toContainText('între 10:00 și 14:00');
+  await expect(inside.getByRole('article')).toHaveCount(2);
+});
+
 test('the keyboard is on our button when the page has dropped what opened the chat', async ({
   place,
   page,

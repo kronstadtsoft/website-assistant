@@ -9,6 +9,7 @@ export interface TextsForm {
   suggestions: string;
   fallback: string;
   /** Empty: our own words. */
+  greeting: string;
   button: string;
   field: string;
 }
@@ -42,6 +43,7 @@ export const NO_TEXTS: TextsForm = {
   scope: '',
   suggestions: '',
   fallback: '',
+  greeting: '',
   button: '',
   field: '',
 };
@@ -51,10 +53,10 @@ export function formOf(settings: SiteSettings): SettingsForm {
   return {
     name,
     locale,
-    texts: perLocale(settings.texts, ({ scope, suggestions, fallback, button, field }) => ({
-      scope,
+    texts: perLocale(settings.texts, ({ suggestions, greeting, button, field, ...own }) => ({
+      ...own,
       suggestions: suggestions.join('\n'),
-      fallback,
+      greeting: greeting ?? '',
       button: button ?? '',
       field: field ?? '',
     })),
@@ -77,10 +79,10 @@ export function settingsFrom(form: SettingsForm): SiteSettings {
     format: 1,
     name,
     locale,
-    texts: perLocale(form.texts, ({ scope, suggestions, fallback, button, field }) => ({
-      scope,
+    texts: perLocale(form.texts, ({ suggestions, greeting, button, field, ...own }) => ({
+      ...own,
       suggestions: linesOf(suggestions),
-      fallback,
+      greeting: orNull(greeting),
       button: orNull(button),
       field: orNull(field),
     })),

@@ -1,4 +1,5 @@
 // The real chat with a conversation that nobody had, to show a look.
+import type { PublicSite } from '@website-assistant/core';
 import { chatRules, fontCss } from '@website-assistant/core/look/css';
 import { must } from '@website-assistant/core/must';
 import { publicSite } from '@website-assistant/core/public-site';
@@ -10,10 +11,11 @@ const ID = 'preview';
 const look = new CSSStyleSheet();
 const font = new CSSStyleSheet();
 let fontNow = '';
-let site: ReturnType<typeof publicSite> | null = null;
+/** What the chat shows. Colours and sizes are only in the style sheet. */
+let shown: { site: PublicSite; isNew: boolean } | null = null;
 let start: (() => void) | null = null;
 
-function show({ settings, files }: Preview): void {
+function show({ settings, files, isNew }: Preview): void {
   look.replaceSync(chatRules(settings.look));
   const nextFont = fontCss(settings.look, files);
   // A new rule loads the font again, and the words would jump with every step of a slider.
@@ -21,16 +23,15 @@ function show({ settings, files }: Preview): void {
     fontNow = nextFont;
     font.replaceSync(nextFont);
   }
-  const next = publicSite({ id: ID, settings }, files);
-  // Colours and sizes are only in the style sheet, so the chat stays as it is.
-  if (JSON.stringify(next) === JSON.stringify(site)) {
+  const next = { site: publicSite({ id: ID, settings }, files), isNew };
+  if (JSON.stringify(next) === JSON.stringify(shown)) {
     return;
   }
-  site = next;
+  shown = next;
   if (start) {
     start();
   } else {
-    const requests = sampleRequests(() => must(site));
+    const requests = sampleRequests(() => must(shown));
     start = startChat({ id: ID, requests, storage: sampleStorage(ID) });
   }
 }

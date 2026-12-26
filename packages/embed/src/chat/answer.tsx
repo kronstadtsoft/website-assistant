@@ -1,6 +1,7 @@
 import type { TurnView } from '@website-assistant/core';
 import type { JSX } from 'preact';
 import { Contacts } from './contacts.tsx';
+import { Icon } from './icon.tsx';
 import { contactsFor, isAnswered, textOf } from './language.ts';
 import { Sources } from './sources.tsx';
 import type { TurnProps } from './turn.tsx';
@@ -37,6 +38,7 @@ export function Answer({ view, turn, answer }: AnswerProps): JSX.Element {
                   void conversation.rate(turn, isChosen ? null : value);
                 }}
               >
+                <Icon name={value ? 'good' : 'bad'} />
                 {value ? words.helpful : words.unhelpful}
               </button>
             );

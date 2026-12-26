@@ -43,6 +43,7 @@ export function firstSettings({
         scope: own.scope(name),
         suggestions: [],
         fallback: own.fallback,
+        greeting: null,
         button: null,
         field: null,
       },

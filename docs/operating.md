@@ -83,7 +83,7 @@ pnpm go-live
 
 - It upgrades the database first, then both Workers. Visitors do not notice.
 - Before an upgrade, make a backup in the panel.
-- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported. Version 0.2 knows only the colour and the corner of an assistant. When its settings are saved there, or restored from a backup that was made there, the rest of its look has to be set again after the next upgrade.
+- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported. Version 0.3 does not know the greeting, the lights at the top, the font Modern and the question in a bubble, and shows what is nearest. When the settings of an assistant are saved there, these have to be set again after the next upgrade.
 
 ## Backups
 

@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { settingsOf } from '../src/loader/settings.ts';
 
 const AT = { origin: 'https://chat.example', files: 'https://chat.example/files/' };
-const TEXTS = { scope: 'Repairs', suggestions: [], fallback: 'I do not know.', field: null };
+const TEXTS = {
+  scope: 'Repairs',
+  suggestions: [],
+  fallback: 'I do not know.',
+  greeting: null,
+  field: null,
+};
 
 function configOf(look: object): LoaderConfig {
   const { texts } = sampleSettings();

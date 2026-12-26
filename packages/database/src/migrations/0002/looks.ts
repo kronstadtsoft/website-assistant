@@ -1,7 +1,7 @@
 // How each assistant looks.
 export const LOOKS: readonly string[] = [
-  // The settings from here on. "settings" beside it is for the release before, which knows no looks, and is all that
-  // there is when that release saved them.
+  // Version 0.3 reads only this one, where it is, and wrote its settings here. Since version 0.4 they are in "settings"
+  // again, and this one is for the release before.
   'alter table site_version add column with_look text',
   // The pictures and fonts, in base64. Each name is the hash of what is in the file.
   `create table look_file (

@@ -2,10 +2,12 @@
 
 /** `page`: dark on a dark page and light on a light one. */
 export const MODES = ['page', 'light', 'dark'] as const;
-export const FONTS = ['system', 'friendly', 'serif', 'mono'] as const;
-export const HEADERS = ['plain', 'accent'] as const;
-/** A question is the heading above its answer, or both are bubbles. */
-export const QUESTIONS = ['headings', 'bubbles'] as const;
+/** `modern` is the only one that we bring along. The others are on the visitor's device. */
+export const FONTS = ['modern', 'system', 'friendly', 'serif', 'mono'] as const;
+/** `light`: the accent, with lights of the colours beside it. */
+export const HEADERS = ['light', 'accent', 'plain'] as const;
+/** The question is in a bubble, both are, or the question is the heading above its answer. */
+export const QUESTIONS = ['bubble', 'bubbles', 'headings'] as const;
 /** `none`: the website has its own button. */
 export const SHAPES = ['words', 'round', 'none'] as const;
 export const ICONS = ['chat', 'question', 'spark', 'headset'] as const;
@@ -36,17 +38,17 @@ export const MAX_LOOK = {
 
 export const DEFAULT_LOOK = {
   mode: 'page',
-  colors: { accent: '#1f3b57', paper: '#ffffff', ink: '#131b27' },
+  colors: { accent: '#0f5132', paper: '#ffffff', ink: '#131b27' },
   dark: null,
-  font: 'system',
+  font: 'modern',
   ownFont: null,
   textSize: 16,
-  corners: 16,
-  header: 'plain',
+  corners: 24,
+  header: 'light',
   logo: null,
   logoDark: null,
-  questions: 'headings',
-  window: { width: 408, height: 680 },
+  questions: 'bubble',
+  window: { width: 400, height: 700 },
   button: { shape: 'words', icon: 'chat', picture: null },
   side: 'right',
   offset: { x: 20, y: 20 },
@@ -62,6 +64,8 @@ export const CLASSES = {
     'title',
     'tool',
     'menu',
+    'welcome',
+    'sheet',
     'log',
     'intro',
     'suggestions',
@@ -78,5 +82,5 @@ export const CLASSES = {
     'field',
     'send',
   ],
-  website: ['button', 'round', 'window'],
+  website: ['button', 'round', 'window', 'place'],
 } as const;

@@ -9,8 +9,11 @@ export interface Colors {
   ink: string;
 }
 export interface Palette extends Colors {
-  /** Words on the accent. */
+  /** Words on the accent, and on the two colours beside it. */
   on: string;
+  /** The accent with a light on it, and in its shadow. */
+  bright: string;
+  deep: string;
   /** Behind something that can be pressed, and while it is pressed. */
   shade: string;
   press: string;
@@ -18,6 +21,8 @@ export interface Palette extends Colors {
   edge: string;
   soft: string;
   wrong: string;
+  /** Around what has the focus. */
+  ring: string;
 }
 
 /** The least contrast of words, and of what shows where a field is (WCAG 2, level AA). */
@@ -31,7 +36,26 @@ const DARK_RED = '#b3261e';
 const LIGHT_RED = '#ffb4ab';
 
 /** How much of the other colour is in it, where nothing asks for more or less. */
-const PART = { press: 0.11, shade: 0.5, soft: 0.3, edge: 0.4, dimmed: 0.07 };
+const PART = {
+  tone: 0.55,
+  press: 0.12,
+  shade: 0.5,
+  soft: 0.3,
+  edge: 0.4,
+  dimmed: 0.07,
+  bright: 0.42,
+  white: 0.25,
+  deep: 0.3,
+};
+/** How far the colours beside the accent are from it on the colour wheel, in degrees. */
+const TURN = 26;
+/** The colour wheel in sixths: red is at 0, yellow at 1, green at 2 and blue at 4. */
+const SIXTH = 60;
+const YELLOW = 1;
+const RED_TO_GREEN = 2;
+const GREEN_TO_BLUE = 4;
+const HALF = 3;
+const ROUND = 6;
 const STEP = 0.05;
 
 const RED = { start: 1, light: 0.2126 };
@@ -50,14 +74,22 @@ const HEX = 16;
 
 export function paletteOf({ accent, paper, ink }: Colors): Palette {
   const isBehindInk = (one: string): boolean => contrast(one, ink) >= READABLE;
-  const press = mixUntil(isBehindInk, { from: mix(paper, ink, PART.press), to: paper });
+  // A little of the accent is in it, so that a grey surface is never next to a colour that it does not fit.
+  const tone = mix(ink, accent, PART.tone);
+  const press = mixUntil(isBehindInk, { from: mix(paper, tone, PART.press), to: paper });
   const shade = mixUntil(isBehindInk, { from: mix(paper, press, PART.shade), to: paper });
   const isReadable = (one: string): boolean =>
     [paper, shade, press].every((surface) => contrast(one, surface) >= READABLE);
   const red = contrast(paper, DARK_RED) > contrast(paper, LIGHT_RED) ? DARK_RED : LIGHT_RED;
+  const on = contrast(accent, WHITE) >= contrast(accent, BLACK) ? WHITE : BLACK;
+  const withReadable = (from: string): string =>
+    mixUntil((one) => contrast(one, on) >= READABLE, { from, to: accent });
+  const lit = turned(accent, TURN);
   return {
     accent,
-    on: contrast(accent, WHITE) >= contrast(accent, BLACK) ? WHITE : BLACK,
+    on,
+    bright: withReadable(mix(lit, mix(fullOf(lit), WHITE, PART.white), PART.bright)),
+    deep: withReadable(mix(turned(accent, -TURN), BLACK, PART.deep)),
     paper,
     shade,
     press,
@@ -68,6 +100,7 @@ export function paletteOf({ accent, paper, ink }: Colors): Palette {
     ink,
     soft: mixUntil(isReadable, { from: mix(ink, paper, PART.soft), to: ink }),
     wrong: mixUntil(isReadable, { from: red, to: ink }),
+    ring: mixUntil((one) => contrast(one, paper) >= VISIBLE, { from: accent, to: ink }),
   };
 }
 
@@ -116,12 +149,44 @@ interface Ends {
 }
 
 function mix(one: string, other: string, part: number): string {
-  const mixed = PARTS.map(({ start }) =>
-    Math.round(partOf(one, start) * (1 - part) + partOf(other, start) * part)
-      .toString(HEX)
-      .padStart(2, '0'),
+  return hexOf(
+    PARTS.map(({ start }) => partOf(one, start) * (1 - part) + partOf(other, start) * part),
   );
-  return `#${mixed.join('')}`;
+}
+
+/** The same colour, nearer to yellow, as in the sun, or with less than 0 nearer to blue, as in a shadow. */
+function turned(color: string, degrees: number): string {
+  const parts = PARTS.map(({ start }) => partOf(color, start) / MAX);
+  const [red = 0, green = 0, blue = 0] = parts;
+  const most = Math.max(...parts);
+  const range = most - Math.min(...parts);
+  if (range === 0) {
+    return color;
+  }
+  const sixth = new Map([
+    [blue, GREEN_TO_BLUE + (red - green) / range],
+    [green, RED_TO_GREEN + (blue - red) / range],
+    [red, (green - blue) / range],
+  ]);
+  const from = sixth.get(most) ?? 0;
+  const isBeyondYellow = from > YELLOW && from <= GREEN_TO_BLUE;
+  const turn = from + (isBeyondYellow ? -degrees : degrees) / SIXTH;
+  const wheel = [turn, turn - RED_TO_GREEN, turn - GREEN_TO_BLUE].map((place) => {
+    const away = Math.abs(((((place + HALF) % ROUND) + ROUND) % ROUND) - HALF);
+    return most - range * Math.min(1, Math.max(0, away - 1));
+  });
+  return hexOf(wheel.map((part) => part * MAX));
+}
+
+/** As strong as this colour can be. */
+function fullOf(color: string): string {
+  const parts = PARTS.map(({ start }) => partOf(color, start));
+  const most = Math.max(...parts);
+  return most === 0 ? WHITE : hexOf(parts.map((part) => (part / most) * MAX));
+}
+
+function hexOf(parts: number[]): string {
+  return `#${parts.map((part) => Math.round(part).toString(HEX).padStart(2, '0')).join('')}`;
 }
 
 function partOf(color: string, start: number): number {

@@ -1,5 +1,5 @@
 // The iframe with the chat: how it loads, and what it and the page say to each other.
-import { isSignal, send } from '../signals.ts';
+import { isSignal, send, sendQuestion } from '../signals.ts';
 import type { Settings, Theme } from './settings.ts';
 
 /** After this time the visitor reads that the chat did not come. */
@@ -19,10 +19,12 @@ export interface FrameEvents {
 export interface ChatFrame {
   isReady: () => boolean;
   /** Starts to load the chat, right after this element. */
-  load: (before: Element, theme: Theme) => void;
+  load: (before: Element, how: { theme: Theme; where: 'window' | 'page' }) => void;
   isLoaded: () => boolean;
   /** Puts the focus into the chat, which chooses the place itself. */
   focus: () => void;
+  /** Only once it is ready. */
+  ask: (question: string) => void;
   /** Takes the chat away, so that the next `load` starts afresh. */
   drop: () => void;
 }
@@ -54,10 +56,10 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
   return {
     isLoaded: () => frame !== null,
     isReady: () => isReady,
-    load(before, theme) {
+    load(before, { theme, where }) {
       frame = document.createElement('iframe');
       frame.title = words.frame(name);
-      frame.src = `${origin}/c/${id}?lang=${locale}&theme=${theme}`;
+      frame.src = `${origin}/c/${id}?lang=${locale}&theme=${theme}&in=${where}`;
       before.after(frame);
       patience = setTimeout(events.late, PATIENCE_MS);
     },
@@ -65,6 +67,11 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
       if (frame?.contentWindow) {
         frame.focus();
         send(frame.contentWindow, 'opened', origin);
+      }
+    },
+    ask(question) {
+      if (frame?.contentWindow) {
+        sendQuestion(frame.contentWindow, question, origin);
       }
     },
     drop() {

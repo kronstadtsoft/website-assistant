@@ -1,4 +1,6 @@
 // The focus, and what part of the conversation is in view. Drawing the state does not take care of these.
+import { wantsCalm } from '../motion.ts';
+import { land, takeOff } from './flight.ts';
 import { isFramed, tellHostPage } from './host-page.ts';
 import { isWriting } from './writing.ts';
 
@@ -13,6 +15,8 @@ export interface Screen {
   focusMenu: () => void;
   /** The same as `focus`, but only when the button that had the focus is gone. */
   recoverFocus: () => void;
+  /** A question is about to be sent, from the field or from a suggestion. */
+  leave: (question: string) => void;
   /** A question was just sent. It goes to the top, and on a phone the keyboard goes away. */
   follow: (id: string) => void;
   /** Whether the visitor has stayed with this question since then. */
@@ -60,7 +64,12 @@ export const screen: Screen = {
       screen.focus();
     }
   },
+  leave: takeOff,
   follow(id) {
+    const question = turnOf(id)?.querySelector('.question');
+    if (question) {
+      land(question);
+    }
     if (isTouch) {
       find('textarea')?.blur();
     } else {
@@ -86,7 +95,7 @@ export const screen: Screen = {
       // Only the list moves, never the page around it.
       find('main')?.scrollTo({
         top: turnOf(id)?.offsetTop ?? 0,
-        behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+        behavior: wantsCalm() ? 'auto' : 'smooth',
       });
     });
   },

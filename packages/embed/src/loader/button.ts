@@ -15,7 +15,7 @@ export function createOpenButton({
   look: { shape, icon, picture },
   words,
 }: Pick<LoaderConfig, 'look'> & { words: { open: string } }): HTMLButtonElement {
-  const button = createButton('button', icon);
+  const button = createButton('button new', icon);
   if (picture !== null) {
     showPicture(button, picture);
   }

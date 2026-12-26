@@ -33,7 +33,14 @@ export function siteOf({ id, lang, name, origin, contacts }: TestSite): Site {
       name,
       locale: lang,
       texts: {
-        [lang]: { scope: name, suggestions: [], fallback: name, button: null, field: null },
+        [lang]: {
+          scope: name,
+          suggestions: [],
+          fallback: name,
+          greeting: null,
+          button: null,
+          field: null,
+        },
       },
       origins: [origin],
       contacts,

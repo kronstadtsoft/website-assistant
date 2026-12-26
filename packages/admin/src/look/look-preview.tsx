@@ -35,7 +35,8 @@ export function LookPreview({
     frame.current?.tell({
       settings,
       isDark: site === 'dark',
-      isOpen: shown === 'chat',
+      isOpen: shown !== 'button',
+      isNew: shown === 'start',
       files: FILES,
     });
   });

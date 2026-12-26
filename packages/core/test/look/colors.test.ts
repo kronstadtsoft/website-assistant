@@ -20,6 +20,10 @@ function hexOf(parts: number[]): string {
   return `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
 }
 
+function partsOf(hex: string): string[] {
+  return hex.slice(1).match(/../gu) ?? [];
+}
+
 /** The formula of WCAG 2, written out once more so that a mistake in the code does not hide here. */
 function lightOf(hex: string): number {
   const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => {
@@ -66,10 +70,31 @@ describe('the colours of a look', () => {
     expect(least).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('always show where the field is', () => {
+  it('can be read on the lights of the accent', () => {
     const least = worst((colors) => {
-      const { edge, paper } = paletteOf(colors);
-      return [[edge, paper]];
+      const { on, bright, deep } = paletteOf(colors);
+      return [
+        [on, bright],
+        [on, deep],
+      ];
+    });
+    expect(least).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('have a light that is warmer than the accent, and a shadow that is colder', () => {
+    const { bright, deep } = paletteOf({ ...DEFAULT_LOOK.colors, accent: '#1b4332' });
+    expect([bright, deep]).toStrictEqual(['#41824f', '#132f2f']);
+    const grey = paletteOf({ ...DEFAULT_LOOK.colors, accent: '#444444' });
+    expect(new Set(partsOf(grey.bright)).size).toBe(1);
+  });
+
+  it('always show where the field is, and what has the focus', () => {
+    const least = worst((colors) => {
+      const { edge, ring, paper } = paletteOf(colors);
+      return [
+        [edge, paper],
+        [ring, paper],
+      ];
     });
     expect(least).toBeGreaterThanOrEqual(3);
   });

@@ -1,4 +1,5 @@
 // A window that is the whole screen on a small screen. On a large one, the page beside it stays usable.
+import { growFrom } from './growth.ts';
 import type { Host } from './host.ts';
 
 const SMALL_SCREEN = '(max-width:480px),(max-height:480px)';
@@ -22,6 +23,7 @@ export function createDialog(host: Host, closed: () => void): Dialog {
     } else {
       element.show();
     }
+    growFrom(host.root.querySelector<HTMLElement>('.button'), element);
   }
 
   function close(): void {
