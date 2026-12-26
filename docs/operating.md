@@ -14,7 +14,7 @@ Everything runs in your own Cloudflare account: two small programs (Workers), on
 ## Install
 
 ```bash
-git clone --branch v0.2.0 https://github.com/kronstadtsoft/website-assistant.git
+git clone --branch v0.3.0 https://github.com/kronstadtsoft/website-assistant.git
 cd website-assistant
 pnpm install
 pnpm --filter @website-assistant/cloudflare exec wrangler login
@@ -72,11 +72,11 @@ Cloudflare's logs are off, because they may be kept outside the EU. What happene
 
 ## Upgrade
 
-[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.2.0:
+[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.3.0:
 
 ```bash
 git fetch --tags
-git checkout v0.2.0
+git checkout v0.3.0
 pnpm install
 pnpm go-live
 ```
