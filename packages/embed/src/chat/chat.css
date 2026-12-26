@@ -232,8 +232,9 @@
     padding: 0 1.25rem;
     scrollbar-width: thin;
   }
+  /* Only the script puts the focus here, on a phone. Safari would show a frame around the whole conversation. */
   .log:focus-visible {
-    outline-offset: -3px;
+    outline: 0;
   }
   .intro {
     padding-bottom: 0.25rem;

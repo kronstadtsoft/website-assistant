@@ -53,6 +53,17 @@ test('has the focus as soon as it opens', async ({ page, isMobile, browserName }
   await expect(isMobile ? chat.inside.getByRole('main') : chat.question).toBeFocused();
 });
 
+test('has no frame around the conversation on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'on a computer the field has the focus');
+
+  const chat = chatOn(page);
+  await chat.open();
+  const conversation = chat.inside.getByRole('main');
+  await conversation.focus();
+  await expect(conversation).toBeFocused();
+  await expect(conversation).toHaveCSS('outline-style', 'none');
+});
+
 test('works with the keyboard alone', async ({ page, isMobile }) => {
   test.skip(isMobile, 'there Enter begins a new line');
 

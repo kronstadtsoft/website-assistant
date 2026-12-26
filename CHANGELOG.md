@@ -7,6 +7,7 @@
 - **A button of your own website can open the chat,** with the attribute `data-assistant-open`.
 - The text of the button and of the field for the question can be changed in each language.
 - The colour and the corner that you chose before stay as they were.
+- On a phone, no dark frame stands around the conversation any more when the chat opens.
 
 ## 0.2.0
 
