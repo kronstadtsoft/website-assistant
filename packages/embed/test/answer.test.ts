@@ -13,6 +13,7 @@ describe(drawAnswer, () => {
     const state = conversation.state();
     const view = { site: SITE, language: languageOf(SITE, 'ro'), state, conversation };
     const drawn = drawAnswer({ view, turn: last(state.turns), answer });
-    expect(drawn).toHaveProperty('props.children.0.props', { class: 'text', children: TEXT });
+    const words = 'props.children.0.props.children.1.props.children';
+    expect(drawn).toHaveProperty(words, TEXT);
   });
 });

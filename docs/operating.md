@@ -14,7 +14,7 @@ Everything runs in your own Cloudflare account: two small programs (Workers), on
 ## Install
 
 ```bash
-git clone --branch v0.1.0 https://github.com/kronstadtsoft/website-assistant.git
+git clone --branch v0.1.1 https://github.com/kronstadtsoft/website-assistant.git
 cd website-assistant
 pnpm install
 pnpm --filter @website-assistant/cloudflare exec wrangler login
