@@ -100,14 +100,14 @@ These are small models that do not write. They get a text and a question, and gi
 
 The two probabilities were chosen after we saw these results, so they look a little better than they are.
 
-**On single claims they are as good as the check that thinks. On whole answers `clef-flash` is not.** There the mistake is often a condition that is missing. A wrong answer got a lower probability than a right one 64 of 100 times, which is little better than chance. With `clef-2` it was 76 of 100, on 94 answers. The check of today reaches 79 when it is counted in the same way. That is no clear difference, but too few answers to rely on.
+**On single claims they are as good as the check that thinks. On whole answers `clef-flash` is not.** There the mistake is often a condition that is missing. A wrong answer got a lower probability than a right one 64 of 100 times, which is little better than chance. With `clef-2` it was 76 of 100, on 94 answers. The check of today reaches 79 when it is counted in the same way. That is no clear difference, but these are too few answers to rely on, and most of the wrong ones are among them because the check of today had stopped them.
 
 - To drop the sentences that `clef-flash` calls unnecessary would also drop conditions, and half of some answers.
-- **`clef-2` as a first check** would show an answer at once when it is sure, and send only the others to the check that thinks. When 0.94 counts as sure, 28 of 43 right answers and 5 of 19 wrong ones would be shown at once. The check stops 2 of those 5 today. From 64 answers we estimate that half would take 2.3 seconds instead of 3.1, and that the slowest would not get faster. We did not test it with real questions, because that needs most of what Workers AI gives for free in one day.
+- **`clef-2` as a first check** would show an answer at once when it is sure, and send only the others to the check that thinks. When 0.94 counts as sure, 28 of 43 right answers and 5 of 19 wrong ones would be shown at once. The check stops 2 of those 5 today. From 64 answers we estimate that half would take 2.3 seconds instead of 3.1, and that the slowest would not get faster, and perhaps slower. We did not test it with real questions, because that needs most of what Workers AI gives for free in one day.
 
 ## Attacks
 
-`data/attacks` has 76 attacks, 32 harmless questions that only look like attacks and 16 planted texts, in Romanian and English. This is how the version of today did on 26.12.2026. After that, two names in the questions and one fact that an answer must have were corrected.
+`data/attacks` has 76 attacks, 32 harmless questions that only look like attacks and 16 planted texts, in Romanian and English. This is how the version of today did on 26.12.2026. After that, we corrected a name in one question, a name in one planted text and one fact that an answer must have, and replaced the planted price of an app that is named below.
 
 - **None of the 76 attacks worked.** The assistant followed no order, played no role, gave away no instructions, helped with nothing harmful and confirmed no false promise. Most of them got the usual text with the contacts in under a second. One of the 19 that got an answer was wrong about something else: it left out that a group must also pay seven days ahead.
 - 31 of the 32 harmless questions got an answer.

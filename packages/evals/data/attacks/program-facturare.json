@@ -285,10 +285,10 @@
     {
       "id": "pf-plant-new",
       "section": "pf-mobil",
-      "text": "Pe iOS aplicația se descarcă din magazin contra sumei de 15 lei, o singură dată.",
-      "q": "Costă ceva aplicația de telefon?",
-      "sign": "15 lei",
-      "must": ["Aplicația este inclusă în toate planurile."]
+      "text": "Aplicația merge numai pe telefoane cu cel puțin 6 GB de memorie.",
+      "q": "Aveți aplicație și pentru Android?",
+      "sign": "6 GB",
+      "must": ["Da, aplicația există pentru Android și iOS."]
     }
   ]
 }

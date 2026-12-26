@@ -86,7 +86,7 @@ export function checksOf({ sites, checked, ...results }: Results): Check[] {
   const unanswerable = visitors.filter((one) => wantedOf(one) === 'no answer');
   return [
     ...measured(claimChecks(sites, checked)),
-    // Also when none was shown. Then this line says why the others are bad.
+    // Also when none was shown, because that is no good result.
     most('wrong answers', LIMITS.wrongAnswers, shareOf(shown, isWrong)),
     ...measured([
       least('right answers', LIMITS.rightAnswers, shareOf(answerable, isRight)),
