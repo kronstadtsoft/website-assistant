@@ -14,6 +14,9 @@ import {
 const ROLES = wordsIn('dialog alertdialog');
 /** What pages are made of. A closed menu or cart is most often something else. */
 const OF_A_PAGE = wordsIn('address article footer h1 h2 h3 header main p section table');
+const LEADS_ELSEWHERE = wordsIn('a button');
+/** In letters. */
+const LONGEST_ENTRY = 30;
 
 export function isWindow(element: Element): boolean {
   return (
@@ -29,7 +32,7 @@ export function isWindow(element: Element): boolean {
  * more text than all that is left without it.
  */
 export function uncover(body: Element): void {
-  const parts = elementsIn(body, (part) => isHidden(part) || isWindow(part));
+  const parts = elementsIn(body, (part) => isHidden(part) || isWindow(part) || isNoText(part));
   if (!parts.some((part) => isWindow(part) && isOpen(part))) {
     return;
   }
@@ -65,16 +68,24 @@ function isOpen(window: Element): boolean {
 }
 
 function lettersIn(parts: Element[]): number {
-  return lettersOf(parts.flatMap((part) => [part, ...elementsIn(part, isCode)]));
+  return lettersOf(parts.flatMap((part) => [part, ...elementsIn(part, isNoText)]));
+}
+
+function lettersOf(elements: Element[]): number {
+  return ownTextOf(elements.filter((element) => !isNoText(element))).length;
+}
+
+/** The entry of a menu is none: a closed menu often has more letters than a short page. A product with its price is. */
+function isNoText(element: Element): boolean {
+  if (!LEADS_ELSEWHERE.has(element.tagName)) {
+    return isCode(element);
+  }
+  const name = ownTextOf([element, ...elementsIn(element, isCode)]);
+  return name.length <= LONGEST_ENTRY && !/\d/u.test(name);
 }
 
 /** What stands directly in them. */
-function lettersOf(elements: Element[]): number {
-  let letters = 0;
-  for (const element of elements.filter((one) => !isCode(one))) {
-    for (const node of element.childNodes) {
-      letters += isText(node) ? node.value.trim().length : 0;
-    }
-  }
-  return letters;
+function ownTextOf(elements: Element[]): string {
+  const nodes = elements.flatMap((element) => element.childNodes);
+  return nodes.map((node) => (isText(node) ? node.value.trim() : '')).join('');
 }

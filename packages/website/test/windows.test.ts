@@ -48,6 +48,31 @@ describe('a page behind an open window', () => {
   );
 });
 
+describe('a short page beside a long menu', () => {
+  const contact = '<h1>Contact</h1><p>Tel 0722 333 444, Str. Lungă 5.</p>';
+  const entries = ['Pizza', 'Paste', 'Salate', 'Supe', 'Deserturi', 'Băuturi', 'Despre noi'];
+  const links = entries.map((name) => `<li><a href="/${name}"><span>${name}</span></a></li>`);
+  const menu = `<div class="drawer" aria-hidden="true"><ul>${links.join('').repeat(3)}</ul></div>`;
+
+  it.each([
+    ['behind the window', `<div aria-hidden="true">${contact}</div>`],
+    ['that everybody sees', `<main>${contact}</main>`],
+  ])('is read without the menu: a page %s', async (_, page) => {
+    expect(await textOf(page + menu + WINDOW)).toBe('Tel 0722 333 444, Str. Lungă 5.');
+  });
+
+  it.each(['Pizza Regina 28 lei', 'Cum alegi blatul potrivit pentru o pizza de casă'])(
+    'is read also when all its text is in links: %s',
+    async (name) => {
+      const card = `<article><a href="/a"><h2>${name}</h2></a></article>`;
+      const cart = '<div aria-hidden="true"><p>Coșul este gol.</p></div>';
+      const text = await textOf(`<div aria-hidden="true">${card}</div>${cart}${WINDOW}`);
+      expect(text).toContain(name);
+      expect(text).not.toContain('Coșul');
+    },
+  );
+});
+
 describe('a part that nobody sees', () => {
   it.each([
     ['there is no window', ''],
