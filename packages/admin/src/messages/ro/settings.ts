@@ -17,8 +17,7 @@ export const settings = {
     locale: 'Limba principală',
     texts: 'Mesaje',
     origins: 'Adresele site-ului, câte una pe rând',
-    color: 'Culoare',
-    side: 'Colțul în care stă butonul',
+    look: 'Aspect',
     contacts: 'Contacte',
     privacyUrl: 'Link către politica de confidențialitate',
     writer: 'Scrie răspunsurile',
@@ -34,6 +33,8 @@ export const settings = {
   suggestions: (most: number): string => `Întrebări propuse, câte una pe rând, cel mult ${most}`,
   tooManySuggestions: (most: number): string => `Sunt cel mult ${most} întrebări.`,
   fallback: 'Ce spune când nu găsește răspunsul',
+  button: 'Textul butonului care deschide chatul',
+  field: 'Textul din câmpul pentru întrebare',
   alsoIn: (language: string): string => `Răspunde și în: ${language}`,
 
   place: 'Pe site',
@@ -43,8 +44,6 @@ export const settings = {
   tooManyOrigins: (most: number): string => `Sunt cel mult ${roCount(most, 'o adresă', 'adrese')}.`,
   code: 'Pune codul acesta în paginile site-ului, înainte de </body>:',
   copyCode: 'Copiază codul',
-  left: 'Stânga jos',
-  right: 'Dreapta jos',
 
   contactsHelp: 'Le primește vizitatorul când asistentul nu știe răspunsul.',
   contact: (number: number): string => `Contactul ${number}`,

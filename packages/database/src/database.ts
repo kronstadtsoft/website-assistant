@@ -11,7 +11,7 @@ import { createKnowledgeStores } from './stores/knowledge/stores.ts';
 import { createMoneyStore } from './stores/money.ts';
 import { createPeopleStore } from './stores/people.ts';
 import { createSignInStore } from './stores/sign-in/sign-in.ts';
-import { createSiteStore } from './stores/sites.ts';
+import { createSiteStores } from './stores/sites.ts';
 import { createTraceStore } from './stores/traces.ts';
 import { createUsageStore } from './stores/usage.ts';
 import { createWebsiteStores } from './stores/website/stores.ts';
@@ -19,7 +19,7 @@ import { createWebsiteStores } from './stores/website/stores.ts';
 /** Every query is limited to one workspace. */
 export function createDatabase(db: Sql, workspace: string): Database {
   return {
-    sites: createSiteStore(db, workspace),
+    ...createSiteStores(db, workspace),
     ...createKnowledgeStores(db, workspace),
     ...createWebsiteStores(db, workspace),
     chats: createChatStore(db, workspace),

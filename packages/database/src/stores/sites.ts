@@ -1,8 +1,16 @@
-import { type Act, SiteSettings, type SiteStore } from '@website-assistant/core';
+import {
+  type Act,
+  type Database,
+  type SiteSettings,
+  type SiteStore,
+  StoredSettings,
+  withoutLook,
+} from '@website-assistant/core';
 import { refuseUnless, unchanged } from '../guard.ts';
 import { all, first, insertInto, type Sql, type Statement, sql, write } from '../sql.ts';
 import { acting } from './act.ts';
 import { createDeletedSites } from './deleted-sites.ts';
+import { createLookFileStore, needsLookFiles } from './look-files.ts';
 import {
   chosenSites,
   currentSite,
@@ -12,7 +20,18 @@ import {
   siteOf,
 } from './site-rows.ts';
 
-export function createSiteStore(db: Sql, workspace: string): SiteStore {
+/** The sites, and the files that their looks use. */
+export function createSiteStores(
+  db: Sql,
+  workspace: string,
+): Pick<Database, 'sites' | 'lookFiles'> {
+  return {
+    sites: createSiteStore(db, workspace),
+    lookFiles: createLookFileStore(db, workspace),
+  };
+}
+
+function createSiteStore(db: Sql, workspace: string): SiteStore {
   return {
     ...createDeletedSites(db, workspace),
 
@@ -30,7 +49,7 @@ export function createSiteStore(db: Sql, workspace: string): SiteStore {
         before: row.numberOrNull('was_version'),
         shown: row.number('number'),
         decided: row.number('decided'),
-        settings: row.json('settings', SiteSettings),
+        settings: row.json('settings', StoredSettings),
       }));
     },
 
@@ -40,6 +59,7 @@ export function createSiteStore(db: Sql, workspace: string): SiteStore {
         ...acting(workspace, act, { action: 'site.created', target: nameOf(id, settings) }),
         refuseUnless(sql`not ${siteIsThere(workspace, id)}`, 'taken'),
         refuseUnless(sql`not exists (select 1 from ${deletedSite(workspace, id)})`, 'taken'),
+        ...needsLookFiles(workspace, settings),
         insertInto('site', {
           workspace,
           id,
@@ -59,6 +79,7 @@ export function createSiteStore(db: Sql, workspace: string): SiteStore {
         db,
         ...acting(workspace, act, { action: 'site.saved', target: nameOf(id, settings), detail }),
         ...unchanged(site, sql`decided = ${expected}`),
+        ...needsLookFiles(workspace, settings),
         sql`update site set latest = latest + 1, decided = decided + 1,
             version = case when version is null then version else latest + 1 end,
             was_version = case when was_version is null then was_version else latest + 1 end
@@ -96,7 +117,8 @@ function insertVersion(
     workspace,
     site: id,
     number: sql`(select latest from ${oneSite(workspace, id)})`,
-    settings: JSON.stringify(settings),
+    settings: JSON.stringify(withoutLook(settings)),
+    with_look: JSON.stringify(settings),
     author: person.name,
     created_at: at,
   });

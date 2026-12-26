@@ -3,7 +3,6 @@ import { must } from '../../src/shared/must.ts';
 import { actingTests } from './acting.ts';
 import { answerTests } from './answers.ts';
 import { chatTests } from './chats.ts';
-import { deletedSiteTests } from './deleted-sites.ts';
 import type { Current, Databases } from './given.ts';
 import { deletionTests, historyTests } from './history.ts';
 import { linkTests } from './links.ts';
@@ -11,13 +10,12 @@ import { moneyTests } from './money.ts';
 import { peopleTests, signInTests } from './people.ts';
 import { READING } from './reading.ts';
 import { RUNNING } from './running.ts';
-import { siteTests } from './sites.ts';
+import { SITES } from './sites.ts';
 import { textTests } from './texts.ts';
 import { aiKeyTests, endedTests, spendingTests, usageTests } from './usage.ts';
 
 const PARTS: Record<string, (current: Current) => void> = {
-  sites: siteTests,
-  'deleting a site': deletedSiteTests,
+  ...SITES,
   texts: textTests,
   ...READING,
   'changes by staff': actingTests,

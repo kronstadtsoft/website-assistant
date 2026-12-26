@@ -17,8 +17,7 @@ export const settings: Messages['settings'] = {
     locale: 'Main language',
     texts: 'Messages',
     origins: 'Addresses of the site, one on each line',
-    color: 'Colour',
-    side: 'Corner with the button',
+    look: 'Look',
     contacts: 'Contacts',
     privacyUrl: 'Link to the privacy policy',
     writer: 'Writes the answers',
@@ -34,6 +33,8 @@ export const settings: Messages['settings'] = {
   suggestions: (most) => `Suggested questions, one on each line, at most ${most}`,
   tooManySuggestions: (most) => `There can be at most ${most} questions.`,
   fallback: 'What it says when it finds no answer',
+  button: 'Text of the button that opens the chat',
+  field: 'Text in the field for the question',
   alsoIn: (language) => `Also answers in: ${language}`,
 
   place: 'On the site',
@@ -43,8 +44,6 @@ export const settings: Messages['settings'] = {
   tooManyOrigins: (most) => `There can be at most ${enCount(most, 'one address', 'addresses')}.`,
   code: 'Put this code into the pages of the site, before </body>:',
   copyCode: 'Copy the code',
-  left: 'Bottom left',
-  right: 'Bottom right',
 
   contactsHelp: 'Visitors get these when the assistant does not know the answer.',
   contact: (number) => `Contact ${number}`,

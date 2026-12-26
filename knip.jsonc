@@ -10,6 +10,8 @@
       "entry": ["{src,testing}/workers/*.ts", "scripts/{add-owner,build,dev,go-live,migrations}.ts"]
     },
     "packages/e2e": { "entry": ["test/**/*.test.ts"] },
-    "packages/embed": { "entry": ["src/loader/loader.ts", "src/chat/main.tsx"] }
+    "packages/embed": {
+      "entry": ["src/loader/loader.ts", "src/chat/main.tsx", "src/preview/{page,chat}.ts"]
+    }
   }
 }

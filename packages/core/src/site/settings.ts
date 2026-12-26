@@ -1,5 +1,6 @@
 // What the owner of a site can set. Stored as versions, so a change can be compared and taken back.
 import { z } from 'zod';
+import { Look } from '../look/look.ts';
 import { written } from '../shared/valid.ts';
 import {
   isOrigin,
@@ -31,6 +32,9 @@ const LocaleTexts = z.strictObject({
   suggestions: z.array(written(MAX_SETTINGS.suggestion)).max(MAX_SETTINGS.suggestions),
   /** Shown when the assistant has no answer. The model never writes it. */
   fallback: written(MAX_SETTINGS.fallback),
+  /** On the button that opens the chat, and in the field for the question. Null: our own words. */
+  button: written(MAX_SETTINGS.button).nullable().default(null),
+  field: written(MAX_SETTINGS.field).nullable().default(null),
 });
 
 export const SiteSettings = z
@@ -44,8 +48,7 @@ export const SiteSettings = z
       .array(z.strictObject({ label: written(MAX_SETTINGS.contactLabel), href: Link }))
       .max(MAX_SETTINGS.contacts),
     privacyUrl: Link.nullable(),
-    color: z.string().regex(/^#[0-9a-f]{6}$/iu),
-    side: z.enum(['left', 'right']),
+    look: Look,
     retentionDays: z.number().int().min(1).max(MAX_SETTINGS.retentionDays),
     /** One writes the answers, the other one checks them. They can be the same. */
     models: z.strictObject({ writer: ModelId, judge: ModelId }),
@@ -57,6 +60,31 @@ export const SiteSettings = z
     error: 'the main language needs its texts',
   });
 export type SiteSettings = z.infer<typeof SiteSettings>;
+
+const WithoutLook = z.looseObject({ color: z.string(), side: z.string() });
+/** As they are in the database. Up to version 0.2, a site had a colour and a corner in place of a look. */
+export const StoredSettings = z.preprocess((stored) => {
+  const old = WithoutLook.safeParse(stored);
+  if (!old.success) {
+    return stored;
+  }
+  const { color, side, ...others } = old.data;
+  return { ...others, look: { colors: { accent: color }, side } };
+}, SiteSettings);
+
+/** The other way round, so that whoever goes back to version 0.2 still has every site. */
+export function withoutLook({ look, texts, ...others }: SiteSettings): object {
+  const known = Object.entries(texts).map(
+    ([locale, { scope, suggestions, fallback }]) =>
+      [locale, { scope, suggestions, fallback }] as const,
+  );
+  return {
+    ...others,
+    texts: Object.fromEntries<object>(known),
+    color: look.colors.accent,
+    side: look.side,
+  };
+}
 
 /** The name of a site in addresses, such as `shop`. */
 export const SiteId = z.string().regex(/^[a-z0-9-]{1,40}$/u);

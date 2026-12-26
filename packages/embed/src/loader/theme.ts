@@ -1,3 +1,4 @@
+import { isDarkScheme } from '../scheme.ts';
 import type { Theme } from './settings.ts';
 
 /** Alpha goes from 0, see-through, to 1. The others go up to 255. */
@@ -17,12 +18,6 @@ export function themeOfPage(): Theme {
   const colors = [getComputedStyle(document.body).backgroundColor, backgroundColor];
   const isDark = isDarkScheme(colorScheme, matchMedia('(prefers-color-scheme:dark)').matches);
   return themeOfColors(colors.map((color) => rgbIn(color) ?? drawn(color))) ?? themeWhen(isDark);
-}
-
-/** For a page without a background of its own. A page that can be both follows the visitor's computer. */
-export function isDarkScheme(colorScheme: string, prefersDark: boolean): boolean {
-  const schemes = colorScheme.split(' ');
-  return schemes.includes('dark') && (prefersDark || !schemes.includes('light'));
 }
 
 /** The first background that is not see-through decides. */

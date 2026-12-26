@@ -8,13 +8,13 @@ import type { View } from './view.ts';
 
 /** The whole chat, from the name of the site to the field for the question. */
 export function Chat({ view }: { view: View }): JSX.Element {
-  const { language, state, conversation } = view;
+  const { site, language, state, conversation } = view;
   const { words } = language;
   return (
-    <div class="chat">
+    <div class={`chat ${site.look.questions}`}>
       <Header view={view} />
       {state.isRemovalOpen && <RemoveQuestion view={view} />}
-      <main aria-label={words.assistant} tabIndex={-1}>
+      <main class="log" aria-label={words.assistant} tabIndex={-1}>
         <Intro view={view} />
         {state.turns.map((turn) => (
           <Turn key={turn.id} view={view} turn={turn} />

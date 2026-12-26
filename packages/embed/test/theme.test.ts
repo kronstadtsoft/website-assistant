@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Color, isDarkScheme, rgbIn, themeOfColors } from '../src/loader/theme.ts';
+import { type Color, rgbIn, themeOfColors } from '../src/loader/theme.ts';
+import { isDarkScheme } from '../src/scheme.ts';
 
 const WHITE: Color = [1, 255, 255, 255];
 const BLACK: Color = [1, 0, 0, 0];

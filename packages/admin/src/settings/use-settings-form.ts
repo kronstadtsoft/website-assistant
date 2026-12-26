@@ -34,6 +34,8 @@ export interface SettingsTyping {
   takeTheirs: () => void;
   /** Back to what is saved. */
   undo: () => void;
+  /** How many times that was. As a key, it also empties what a field keeps for itself. */
+  undone: number;
 }
 
 export function useSettingsForm(site: SiteState): SettingsTyping {
@@ -42,6 +44,7 @@ export function useSettingsForm(site: SiteState): SettingsTyping {
   const reload = useReload(SITES);
   const latest = formOf(site.settings);
   const [typing, setTyping] = useState<Typing<SettingsForm>>({ base: latest, form: latest });
+  const [undone, setUndone] = useState(0);
   const form = shownOf(typing, latest);
   const isDirty = differences(form, latest).length > 0;
 
@@ -67,7 +70,13 @@ export function useSettingsForm(site: SiteState): SettingsTyping {
       await reload();
       setTyping((now) => afterSaving(now, typed, sent));
     },
-    onError: (error) => failed(error, words.settings.notSaved),
+    onError(error) {
+      const sites = client.getQueryData<SiteState[]>(SITES) ?? [];
+      const isThere = sites.some(({ id }) => id === site.id);
+      // Then it is something that its look uses.
+      const own = isThere ? { 'not found': words.look.filesGone } : {};
+      failed(error, words.settings.notSaved, own);
+    },
   });
   useLeaveGuard(isDirty);
 
@@ -80,6 +89,10 @@ export function useSettingsForm(site: SiteState): SettingsTyping {
     save: () => mutate(typing),
     saveMine: () => mutate({ base: latest, form }),
     takeTheirs: () => setTyping(withTheirs(typing, latest)),
-    undo: () => setTyping({ base: latest, form: latest }),
+    undo() {
+      setTyping({ base: latest, form: latest });
+      setUndone(undone + 1);
+    },
+    undone,
   };
 }

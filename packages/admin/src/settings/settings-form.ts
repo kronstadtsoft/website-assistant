@@ -8,6 +8,9 @@ export interface TextsForm {
   /** One on each line. */
   suggestions: string;
   fallback: string;
+  /** Empty: our own words. */
+  button: string;
+  field: string;
 }
 export interface ContactForm {
   /** Tells the lines on the screen apart. */
@@ -24,8 +27,7 @@ export interface SettingsForm {
   texts: Partial<Record<Locale, TextsForm>>;
   /** One on each line. */
   origins: string;
-  color: string;
-  side: SiteSettings['side'];
+  look: SiteSettings['look'];
   contacts: ContactForm[];
   privacyUrl: string;
   writer: string;
@@ -36,21 +38,28 @@ export interface SettingsForm {
   retentionDays: string;
 }
 
-export const NO_TEXTS: TextsForm = { scope: '', suggestions: '', fallback: '' };
+export const NO_TEXTS: TextsForm = {
+  scope: '',
+  suggestions: '',
+  fallback: '',
+  button: '',
+  field: '',
+};
 
 export function formOf(settings: SiteSettings): SettingsForm {
-  const { name, locale, origins, color, side, contacts, privacyUrl, models, caps } = settings;
+  const { name, locale, origins, look, contacts, privacyUrl, models, caps } = settings;
   return {
     name,
     locale,
-    texts: perLocale(settings.texts, ({ scope, suggestions, fallback }) => ({
+    texts: perLocale(settings.texts, ({ scope, suggestions, fallback, button, field }) => ({
       scope,
       suggestions: suggestions.join('\n'),
       fallback,
+      button: button ?? '',
+      field: field ?? '',
     })),
     origins: origins.join('\n'),
-    color: color.toLowerCase(),
-    side,
+    look,
     contacts: contacts.map(({ label, href }, id) => ({ id, label, where: whereOf(href) })),
     privacyUrl: privacyUrl ?? '',
     writer: models.writer,
@@ -63,25 +72,30 @@ export function formOf(settings: SiteSettings): SettingsForm {
 }
 
 export function settingsFrom(form: SettingsForm): SiteSettings {
-  const { name, locale, color, side } = form;
+  const { name, locale, look } = form;
   return {
     format: 1,
     name,
     locale,
-    texts: perLocale(form.texts, ({ scope, suggestions, fallback }) => ({
+    texts: perLocale(form.texts, ({ scope, suggestions, fallback, button, field }) => ({
       scope,
       suggestions: linesOf(suggestions),
       fallback,
+      button: orNull(button),
+      field: orNull(field),
     })),
     origins: [...new Set(linesOf(form.origins).map((line) => originIn(line) ?? line))],
-    color,
-    side,
+    look,
     contacts: form.contacts.map(({ label, where }) => ({ label, href: hrefOf(where) })),
-    privacyUrl: form.privacyUrl.trim() === '' ? null : withScheme(form.privacyUrl.trim()),
+    privacyUrl: orNull(form.privacyUrl) === null ? null : withScheme(form.privacyUrl.trim()),
     retentionDays: Number(form.retentionDays),
     models: { writer: form.writer, judge: form.judge },
     caps: { month: Number(form.month), day: Number(form.day), warnAt: Number(form.warnAt) },
   };
+}
+
+function orNull(typed: string): string | null {
+  return typed.trim() === '' ? null : typed.trim();
 }
 
 function perLocale<From, To>(

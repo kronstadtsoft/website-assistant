@@ -4,6 +4,7 @@ import { must } from '../../src/shared/must.ts';
 import { ROLES } from '../../src/shared/values.ts';
 import type { Staff } from '../../src/staff/staff.ts';
 import { sampleDraft, sampleSettings } from '../../testing/index.ts';
+import { samplePicture } from '../../testing/look-files.ts';
 import { openShop, type Shop, SITE, TEXT } from '../../testing/shop/shop.ts';
 import { visit, WHEN } from '../../testing/shop/visitor.ts';
 
@@ -13,6 +14,8 @@ const NOT_IN_CHARGE: readonly Role[] = ['editor', 'viewer'];
 const ALL_BUT_OWNERS: readonly Role[] = ['administrator', 'editor', 'viewer'];
 
 const DRAFT = sampleDraft('x');
+const { look: LOOK } = sampleSettings();
+const PACKED = { websiteAssistantLook: 1, look: LOOK, files: {} } as const;
 const DAN = { name: 'Dan', email: 'dan@example.test', role: 'viewer' } as const;
 const KEY = {
   key: { secret: 'sk-secret-1234', region: 'world', workspace: null },
@@ -36,6 +39,10 @@ const OPERATIONS: [name: string, refused: readonly Role[], work: Work, otherwise
   ['save settings', NOT_IN_CHARGE, async ({ sites }) => sites.save(SITE, 0, sampleSettings())],
   ['use older settings', NOT_IN_CHARGE, async ({ sites }) => sites.use(SITE, 0, 1)],
   ['delete a site', ALL_BUT_OWNERS, async ({ sites }) => sites.remove(SITE, 0)],
+  ['add a picture', NOT_IN_CHARGE, async ({ looks }) => looks.add(samplePicture())],
+  ['see a picture', NOT_IN_CHARGE, async ({ looks }) => looks.file('none'), 'not found'],
+  ['take a look along', NOT_IN_CHARGE, async ({ looks }) => looks.pack(LOOK)],
+  ['bring a look', NOT_IN_CHARGE, async ({ looks }) => looks.unpack(PACKED)],
   ['see the AI models', EVERYBODY, async ({ ai }) => ai.state()],
   ['add an AI key', NOT_IN_CHARGE, async ({ ai }) => ai.addKey('openai', KEY)],
   [

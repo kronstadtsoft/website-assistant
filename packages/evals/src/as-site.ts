@@ -1,5 +1,6 @@
 // A test site as the product gets it.
 import type { PublishedText, Site } from '@website-assistant/core';
+import { DEFAULT_LOOK } from '@website-assistant/core/look/choices';
 import type { Planted, TestSite } from './test-site.ts';
 
 /** With `planted`, what a stranger wrote stands at the end of its page. */
@@ -31,12 +32,13 @@ export function siteOf({ id, lang, name, origin, contacts }: TestSite): Site {
       format: 1,
       name,
       locale: lang,
-      texts: { [lang]: { scope: name, suggestions: [], fallback: name } },
+      texts: {
+        [lang]: { scope: name, suggestions: [], fallback: name, button: null, field: null },
+      },
       origins: [origin],
       contacts,
       privacyUrl: null,
-      color: '#000000',
-      side: 'right',
+      look: DEFAULT_LOOK,
       retentionDays: 1,
       models: { writer: '', judge: '' },
       caps: NO_CAPS,

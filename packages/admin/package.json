@@ -17,6 +17,7 @@
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.172.1",
     "@website-assistant/core": "workspace:*",
+    "@website-assistant/embed": "workspace:*",
     "fflate": "0.8.4",
     "hono": "5.0.5",
     "qr": "0.7.2",

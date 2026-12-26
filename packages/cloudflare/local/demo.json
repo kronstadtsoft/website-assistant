@@ -32,8 +32,7 @@
       }
     ],
     "privacyUrl": "https://example.com/confidentialitate",
-    "color": "#1b4332",
-    "side": "right",
+    "look": { "colors": { "accent": "#1b4332" } },
     "retentionDays": 30,
     "caps": {
       "month": 5,

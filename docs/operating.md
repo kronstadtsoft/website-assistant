@@ -14,7 +14,7 @@ Everything runs in your own Cloudflare account: two small programs (Workers), on
 ## Install
 
 ```bash
-git clone --branch v0.2.0 https://github.com/kronstadtsoft/website-assistant.git
+git clone --branch v0.3.0 https://github.com/kronstadtsoft/website-assistant.git
 cd website-assistant
 pnpm install
 pnpm --filter @website-assistant/cloudflare exec wrangler login
@@ -46,15 +46,15 @@ With several Cloudflare accounts, add `--account <ID>`. A second installation in
 
 Change them in this file, then run `pnpm go-live`. A change in Cloudflare's dashboard is gone after the next upgrade.
 
-| Setting                          | What it does                                                                                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CHAT_ORIGIN`                    | Where visitors get the chat. After a change, the code on every site must be replaced                                                                                     |
-| `ORIGIN`                         | Where staff work. After a change, everybody needs a new link                                                                                                             |
-| `ALERTS_FROM`                    | The sender of the alerts, such as `assistant@example.com`. Its domain must be set up under Email Service in the dashboard                                                |
-| `ALERTS_WEBHOOK`                 | An incoming webhook of Slack, Google Chat or Mattermost                                                                                                                  |
-| `ACCESS_TEAM`, `ACCESS_AUDIENCE` | Staff sign in with Cloudflare Access and not with passkeys. See [below](#sign-in-with-cloudflare-access)                                                                |
-| `WORKERS_AI`                     | `yes` finds what a question means on a large site, with a model at Cloudflare. It does not always run in the EU. With `no`, large sites are searched by words only |
-| `BROWSER` | `yes` opens pages that have almost no text without their scripts in a browser at Cloudflare (Browser Run). In our tests a page took 1 to 10 seconds of it, most of them less than 5, and it can take about 20. The paid plan includes 10 hours a month, and more costs 0.09 USD an hour. The free plan has 10 minutes a day. With `no`, such pages stay almost empty |
+| Setting                          | What it does                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHAT_ORIGIN`                    | Where visitors get the chat. After a change, the code on every site must be replaced                                                                                                                                                                                                                                                                                 |
+| `ORIGIN`                         | Where staff work. After a change, everybody needs a new link                                                                                                                                                                                                                                                                                                         |
+| `ALERTS_FROM`                    | The sender of the alerts, such as `assistant@example.com`. Its domain must be set up under Email Service in the dashboard                                                                                                                                                                                                                                            |
+| `ALERTS_WEBHOOK`                 | An incoming webhook of Slack, Google Chat or Mattermost                                                                                                                                                                                                                                                                                                              |
+| `ACCESS_TEAM`, `ACCESS_AUDIENCE` | Staff sign in with Cloudflare Access and not with passkeys. See [below](#sign-in-with-cloudflare-access)                                                                                                                                                                                                                                                             |
+| `WORKERS_AI`                     | `yes` finds what a question means on a large site, with a model at Cloudflare. It does not always run in the EU. With `no`, large sites are searched by words only                                                                                                                                                                                                   |
+| `BROWSER`                        | `yes` opens pages that have almost no text without their scripts in a browser at Cloudflare (Browser Run). In our tests a page took 1 to 10 seconds of it, most of them less than 5, and it can take about 20. The paid plan includes 10 hours a month, and more costs 0.09 USD an hour. The free plan has 10 minutes a day. With `no`, such pages stay almost empty |
 
 Everything else is in the panel: texts, website, models, spending limits, how long conversations are kept.
 
@@ -72,18 +72,18 @@ Cloudflare's logs are off, because they may be kept outside the EU. What happene
 
 ## Upgrade
 
-[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.2.0:
+[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.3.0:
 
 ```bash
 git fetch --tags
-git checkout v0.2.0
+git checkout v0.3.0
 pnpm install
 pnpm go-live
 ```
 
 - It upgrades the database first, then both Workers. Visitors do not notice.
 - Before an upgrade, make a backup in the panel.
-- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported.
+- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported. Version 0.2 knows only the colour and the corner of an assistant. When its settings are saved there, or restored from a backup that was made there, the rest of its look has to be set again after the next upgrade.
 
 ## Backups
 

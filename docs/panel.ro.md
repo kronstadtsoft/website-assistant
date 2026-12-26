@@ -22,7 +22,8 @@ Nu mai poți intra? Un coleg administrator sau proprietar îți face un link nou
 4. **Setări → Contacte:** adaugă telefonul, e-mailul sau pagina de contact. Le vede vizitatorul care nu primește un răspuns.
 5. **Setări → Limite:** alege cât se poate cheltui pe zi și pe lună.
 6. **Texte → Încearcă o întrebare:** pune întrebările pe care le primiți cel mai des și vezi ce răspunde.
-7. **Setări → Pe site:** copiază codul și dă-l celui care se ocupă de site. Codul se pune o singură dată.
+7. **Aspect:** alege culoarea și adaugă logo-ul. [Tot ce poți schimba](look.ro.md)
+8. **Setări → Pe site:** copiază codul și dă-l celui care se ocupă de site. Codul se pune o singură dată.
 
 Pagina **Acasă** îți spune mereu ce mai lipsește.
 
@@ -68,15 +69,15 @@ Asistentul citește singur paginile, în fiecare zi sau în fiecare săptămân�
 
 ## Cine ce poate face
 
-|                                        | Cititor | Editor | Administrator | Proprietar |
-| -------------------------------------- | ------- | ------ | ------------- | ---------- |
-| vede texte și conversații              | da      | da     | da            | da         |
-| scrie și publică texte, alege paginile | nu      | da     | da            | da         |
-| șterge conversații                     | nu      | da     | da            | da         |
-| descarcă conversații                   | nu      | nu     | da            | da         |
-| setări, chei AI, persoane, istoric     | nu      | nu     | da            | da         |
-| copii de siguranță, alți proprietari   | nu      | nu     | nu            | da         |
-| șterge un asistent                     | nu      | nu     | nu            | da         |
+|                                            | Cititor | Editor | Administrator | Proprietar |
+| ------------------------------------------ | ------- | ------ | ------------- | ---------- |
+| vede texte și conversații                  | da      | da     | da            | da         |
+| scrie și publică texte, alege paginile     | nu      | da     | da            | da         |
+| șterge conversații                         | nu      | da     | da            | da         |
+| descarcă conversații                       | nu      | nu     | da            | da         |
+| setări, aspect, chei AI, persoane, istoric | nu      | nu     | da            | da         |
+| copii de siguranță, alți proprietari       | nu      | nu     | nu            | da         |
+| șterge un asistent                         | nu      | nu     | nu            | da         |
 
 **Să fiți cel puțin doi proprietari.** Când pleacă un coleg, scoate-i accesul la **Persoane**. Pierde accesul imediat.
 

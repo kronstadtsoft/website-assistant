@@ -40,7 +40,8 @@ export function createDialog(host: Host, closed: () => void): Dialog {
     }
   });
   smallScreen.addEventListener('change', () => {
-    if (element.open) {
+    // A page can have dropped it, and what is not on a page cannot be shown.
+    if (element.open && element.isConnected) {
       const focused = host.root.activeElement;
       close();
       show();

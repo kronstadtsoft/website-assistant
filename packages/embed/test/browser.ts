@@ -7,12 +7,24 @@ export const SITE: PublicSite = {
   name: 'Atelier',
   locale: 'ro',
   texts: {
-    ro: { scope: 'Întreabă de reparații.', suggestions: [], fallback: 'Nu știu.' },
-    en: { scope: 'Ask about repairs.', suggestions: [], fallback: 'I do not know.' },
+    ro: {
+      scope: 'Întreabă de reparații.',
+      suggestions: [],
+      fallback: 'Nu știu.',
+      button: null,
+      field: null,
+    },
+    en: {
+      scope: 'Ask about repairs.',
+      suggestions: [],
+      fallback: 'I do not know.',
+      button: null,
+      field: null,
+    },
   },
   contacts: [],
   privacyUrl: null,
-  color: '#1b4332',
+  look: { logo: null, logoDark: null, questions: 'headings' },
   retentionDays: 30,
   maxQuestion: 20,
 };
