@@ -69,15 +69,15 @@ Asistentul citește singur paginile, în fiecare zi sau în fiecare săptămân�
 
 ## Cine ce poate face
 
-|                                        | Cititor | Editor | Administrator | Proprietar |
-| -------------------------------------- | ------- | ------ | ------------- | ---------- |
-| vede texte și conversații              | da      | da     | da            | da         |
-| scrie și publică texte, alege paginile | nu      | da     | da            | da         |
-| șterge conversații                     | nu      | da     | da            | da         |
-| descarcă conversații                   | nu      | nu     | da            | da         |
+|                                            | Cititor | Editor | Administrator | Proprietar |
+| ------------------------------------------ | ------- | ------ | ------------- | ---------- |
+| vede texte și conversații                  | da      | da     | da            | da         |
+| scrie și publică texte, alege paginile     | nu      | da     | da            | da         |
+| șterge conversații                         | nu      | da     | da            | da         |
+| descarcă conversații                       | nu      | nu     | da            | da         |
 | setări, aspect, chei AI, persoane, istoric | nu      | nu     | da            | da         |
-| copii de siguranță, alți proprietari   | nu      | nu     | nu            | da         |
-| șterge un asistent                     | nu      | nu     | nu            | da         |
+| copii de siguranță, alți proprietari       | nu      | nu     | nu            | da         |
+| șterge un asistent                         | nu      | nu     | nu            | da         |
 
 **Să fiți cel puțin doi proprietari.** Când pleacă un coleg, scoate-i accesul la **Persoane**. Pierde accesul imediat.
 

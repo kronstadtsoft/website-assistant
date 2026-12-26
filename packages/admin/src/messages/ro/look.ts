@@ -78,6 +78,8 @@ export const look = {
   badPicture: 'Fișierul nu este o imagine pe care o putem folosi.',
   badFont: 'Fișierul nu este un font WOFF2 de cel mult 300 KB.',
   notAdded: 'Fișierul nu a putut fi încărcat. Încearcă din nou.',
+  filesGone:
+    'O imagine sau un font din acest aspect s-a șters, pentru că aspectul nu a fost salvat timp de o zi. Adaugă fișierul din nou.',
 
   preview: 'Previzualizare',
   shown: 'Ce se vede',

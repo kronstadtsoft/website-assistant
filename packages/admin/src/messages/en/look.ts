@@ -3,7 +3,7 @@ import type { Messages } from '../messages.ts';
 export const look: Messages['look'] = {
   title: 'Look',
   start: 'Start from',
-  startHelp: 'Your accent colour, logo, font and CSS stay as you set them.',
+  startHelp: 'Your accent colour, logo, own font and CSS stay as you set them.',
   readyMade: {
     standard: 'Standard',
     soft: 'Soft',
@@ -79,6 +79,8 @@ export const look: Messages['look'] = {
   badPicture: 'This file is not a picture that we can use.',
   badFont: 'This file is not a WOFF2 font of at most 300 KB.',
   notAdded: 'The file could not be uploaded. Try again.',
+  filesGone:
+    'A picture or font of this look was deleted, because it was not saved within a day. Add it again.',
 
   preview: 'Preview',
   shown: 'What it shows',

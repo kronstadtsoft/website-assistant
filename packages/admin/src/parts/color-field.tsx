@@ -19,10 +19,9 @@ export function ColorField({
 }): ReactNode {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  /** What is typed, while it is not a colour yet. */
+  /** What is typed, while it is not a colour yet. Whoever leaves it like that has the colour of before again. */
   const [typed, setTyped] = useState<string | null>(null);
-  const problem = typed === null ? wrong : words.look.badColor;
-  useWrong(input, problem);
+  useWrong(input, typed === null ? wrong : words.look.badColor);
 
   function type(text: string): void {
     const color = withHash(text.trim().toLowerCase());
@@ -49,13 +48,14 @@ export function ColorField({
         autoComplete="off"
         spellCheck={false}
         value={typed ?? value}
-        aria-invalid={problem !== null}
-        aria-describedby={problem === null ? undefined : `${id}-wrong`}
+        aria-invalid={wrong !== null || typed !== null}
+        aria-describedby={wrong === null ? undefined : `${id}-wrong`}
         onChange={({ target }) => type(target.value)}
+        onBlur={() => setTyped(null)}
       />
-      {problem !== null && (
+      {wrong !== null && (
         <p id={`${id}-wrong`} className="wrong">
-          {problem}
+          {wrong}
         </p>
       )}
     </div>

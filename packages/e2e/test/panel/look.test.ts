@@ -51,7 +51,10 @@ test('visitors get the look that the preview has shown', async ({ place, personA
   await owner.getByRole('textbox', { name: look.accent, exact: true }).fill(ACCENT);
   await addLogo(owner);
   // The notice about the AI has to stay.
-  const css = '.title { letter-spacing: 3px } .scope { display: none !important; opacity: 0 }';
+  const css = `.title { letter-spacing: 3px } .button { display: inline-flex }
+    .scope { position: absolute; left: -9999px; height: 0; overflow: hidden; opacity: 0 !important }
+    .scope { transform: scale(0); text-indent: -9999px }
+    @layer base { .scope { display: none !important } }`;
   await owner.getByLabel(look.cssRules).fill(css);
   await expect(preview.chat.locator('.header')).toHaveCSS('background-color', ACCENT_THERE);
   await expect(preview.chat.locator('.title')).toHaveCSS('letter-spacing', '3px');
@@ -68,9 +71,12 @@ test('visitors get the look that the preview has shown', async ({ place, personA
   await expect(chat.button).toHaveCSS('background-color', ACCENT_THERE);
   await expect(chat.button).toHaveCSS('border-radius', '50%');
   await chat.open();
+  await expect(chat.button).toBeHidden();
   await expect(chat.inside.locator('.header')).toHaveCSS('background-color', ACCENT_THERE);
   await expect(chat.inside.locator('.title')).toHaveCSS('letter-spacing', '3px');
-  await expect(chat.inside.locator('.scope')).toBeVisible();
+  await expect(chat.inside.locator('.scope')).toBeInViewport({ ratio: 1 });
+  await expect(chat.inside.locator('.scope')).toHaveCSS('transform', 'none');
+  await expect(chat.inside.locator('.scope')).toHaveCSS('text-indent', '0px');
   await expect(chat.inside.locator('.scope')).toHaveCSS('opacity', '1');
   await expect(chat.inside.locator('.logo').first()).toHaveJSProperty('naturalWidth', 512);
   await chat.ask('Cât costă o revizie de bicicletă?');
@@ -130,7 +136,10 @@ test('colours that nobody could read are not saved', async ({ place, personAt })
   await save.click();
   await expect(ink).toBeFocused();
   await ink.fill('green');
-  await expect(owner.getByText(look.badColor)).toBeVisible();
+  await expect(ink).toHaveJSProperty('validationMessage', look.badColor);
+  // It does not stay there for whoever goes on with something else.
+  await ink.press('Tab');
+  await expect(ink).toHaveValue('#cccccc');
   // Without the hash, as many papers have it.
   await ink.fill('123456');
   await expect(ink).toHaveValue('#123456');

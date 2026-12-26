@@ -16,6 +16,11 @@ const PERCENT = 100;
 
 /** For the chat page. `files` is where pictures and fonts are, such as `/files/`. */
 export function chatCss(look: Look, files: string): string {
+  return `${fontCss(look, files)}${chatRules(look)}`;
+}
+
+/** Without the own font, for a page that has it already. */
+export function chatRules(look: Look): string {
   const { textSize, header, css } = look;
   const isPlain = header === 'plain';
   const root = {
@@ -26,7 +31,7 @@ export function chatCss(look: Look, files: string): string {
     '--on-header': isPlain ? 'var(--ink)' : 'var(--on)',
     '--soft-header': isPlain ? 'var(--soft)' : 'var(--on)',
   };
-  return `${fontFaces(look, files)}@layer look{${ruleOf(':root', root)}}\n${css}`;
+  return `@layer look{${ruleOf(':root', root)}}\n${css}`;
 }
 
 /** For the button on the website and the window that it opens. */
@@ -59,7 +64,8 @@ function ruleOf(selector: string, values: Record<string, string>): string {
   return `${selector}{${lines.join(';')}}`;
 }
 
-function fontFaces({ ownFont }: Look, files: string): string {
+/** The own font. Empty when there is none. */
+export function fontCss({ ownFont }: Look, files: string): string {
   if (!ownFont) {
     return '';
   }

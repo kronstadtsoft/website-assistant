@@ -69,15 +69,15 @@ The assistant reads the pages by itself, every day or every week. After an impor
 
 ## Who may do what
 
-|                                            | Viewer | Editor | Administrator | Owner |
-| ------------------------------------------ | ------ | ------ | ------------- | ----- |
-| see texts and conversations                | yes    | yes    | yes           | yes   |
-| write and publish texts, choose the pages  | no     | yes    | yes           | yes   |
-| delete conversations                       | no     | yes    | yes           | yes   |
-| download conversations                     | no     | no     | yes           | yes   |
-| settings, look, AI keys, people, history   | no     | no     | yes           | yes   |
-| backups, other owners                      | no     | no     | no            | yes   |
-| delete an assistant                        | no     | no     | no            | yes   |
+|                                           | Viewer | Editor | Administrator | Owner |
+| ----------------------------------------- | ------ | ------ | ------------- | ----- |
+| see texts and conversations               | yes    | yes    | yes           | yes   |
+| write and publish texts, choose the pages | no     | yes    | yes           | yes   |
+| delete conversations                      | no     | yes    | yes           | yes   |
+| download conversations                    | no     | no     | yes           | yes   |
+| settings, look, AI keys, people, history  | no     | no     | yes           | yes   |
+| backups, other owners                     | no     | no     | no            | yes   |
+| delete an assistant                       | no     | no     | no            | yes   |
 
 **Have at least two owners.** When a colleague leaves, take their access away under **People**. It ends at once.
 

@@ -8,20 +8,20 @@ export function Intro({ view }: { view: View }): JSX.Element {
   const { site, language, state } = view;
   const { words, texts } = language;
   return (
-    <section class="intro">
+    <>
       <p class="scope">
         <strong class="notice">{words.notice}</strong> {texts.scope}
       </p>
       {state.turns.length === 0 && (
-        <>
+        <section class="intro">
           {texts.suggestions.length > 0 && <Suggestions view={view} />}
           {state.canRemove.previous && <RemovePrevious view={view} />}
           <p class="small">
             {words.kept(site.retentionDays)} <PrivacyLink view={view} />
           </p>
-        </>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 

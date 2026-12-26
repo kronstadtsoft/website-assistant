@@ -82,3 +82,24 @@ test('the keyboard is in the window while the chat is on its way', async ({ plac
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
 });
+
+test('the keyboard is on our button when the page has dropped what opened the chat', async ({
+  place,
+  page,
+}) => {
+  await place.makeSite('with texts');
+  await page.goto(place.addresses.site);
+  const { button, arrived } = chatOn(page);
+  await button.waitFor();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<a href="/help" data-assistant-open>Ajutor</a>');
+  });
+  const own = page.getByRole('link', { name: 'Ajutor' });
+  await own.click();
+  await arrived();
+  await own.evaluate((link) => {
+    link.remove();
+  });
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+});

@@ -67,7 +67,13 @@ export function useSettingsForm(site: SiteState): SettingsTyping {
       await reload();
       setTyping((now) => afterSaving(now, typed, sent));
     },
-    onError: (error) => failed(error, words.settings.notSaved),
+    onError(error) {
+      const sites = client.getQueryData<SiteState[]>(SITES) ?? [];
+      const isThere = sites.some(({ id }) => id === site.id);
+      // Then it is something that its look uses.
+      const own = isThere ? { 'not found': words.look.filesGone } : {};
+      failed(error, words.settings.notSaved, own);
+    },
   });
   useLeaveGuard(isDirty);
 

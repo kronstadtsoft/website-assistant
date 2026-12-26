@@ -29,6 +29,13 @@ describe('a form that a colleague may save meanwhile', () => {
     expect(clashIn(mine, { ...FIRST, name: 'Their shop', color: 'blue' })).toStrictEqual(['name']);
   });
 
+  it('is no clash with what the server gives back in another order', () => {
+    const base = { font: { name: 'Lin Sans', bold: null } };
+    const form = { font: { name: 'Lin', bold: null } };
+    const latest = { font: { bold: null, name: 'Lin' } };
+    expect(clashIn({ base, form }, latest)).toStrictEqual([]);
+  });
+
   it('is no clash when somebody types on after they have seen the new value', () => {
     const latest = { ...FIRST, name: 'Their shop' };
     const mine = afterTyping(START, latest, { name: 'Their shop, and mine' });

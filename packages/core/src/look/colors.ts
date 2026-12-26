@@ -27,7 +27,8 @@ const VISIBLE = 3;
 const DARK = 17;
 const BLACK = '#000000';
 const WHITE = '#ffffff';
-const REDS = ['#b3261e', '#ffb4ab'];
+const DARK_RED = '#b3261e';
+const LIGHT_RED = '#ffb4ab';
 
 /** How much of the other colour is in it, where nothing asks for more or less. */
 const PART = { press: 0.11, shade: 0.5, soft: 0.3, edge: 0.4, dimmed: 0.07 };
@@ -51,7 +52,9 @@ export function paletteOf({ accent, paper, ink }: Colors): Palette {
   const isBehindInk = (one: string): boolean => contrast(one, ink) >= READABLE;
   const press = mixUntil(isBehindInk, { from: mix(paper, ink, PART.press), to: paper });
   const shade = mixUntil(isBehindInk, { from: mix(paper, press, PART.shade), to: paper });
-  const surfaces = [paper, shade, press];
+  const isReadable = (one: string): boolean =>
+    [paper, shade, press].every((surface) => contrast(one, surface) >= READABLE);
+  const red = contrast(paper, DARK_RED) > contrast(paper, LIGHT_RED) ? DARK_RED : LIGHT_RED;
   return {
     accent,
     on: contrast(accent, WHITE) >= contrast(accent, BLACK) ? WHITE : BLACK,
@@ -63,11 +66,8 @@ export function paletteOf({ accent, paper, ink }: Colors): Palette {
       to: ink,
     }),
     ink,
-    soft: mixUntil((one) => surfaces.every((surface) => contrast(one, surface) >= READABLE), {
-      from: mix(ink, paper, PART.soft),
-      to: ink,
-    }),
-    wrong: REDS.find((red) => contrast(red, paper) >= READABLE) ?? ink,
+    soft: mixUntil(isReadable, { from: mix(ink, paper, PART.soft), to: ink }),
+    wrong: mixUntil(isReadable, { from: red, to: ink }),
   };
 }
 

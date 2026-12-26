@@ -1,7 +1,7 @@
 /* The button and the window. They live in a shadow root, so the page and these rules do not touch each other.
    The script sets --sa-scheme, --sa-zoom and the places: --sa-left, --sa-right and --sa-bottom of the button, and the
    same of the window. All other variables come from the look of the site (`buttonCss`).
-   All of it is in the layer "base", so that every rule of the owner is stronger. */
+   All of it is in the layer "base", so that every rule of the owner is stronger. Only what is hidden stays hidden. */
 @layer base {
   /* The rules of the site still reach this outer element, so everything on it is said with !important. */
   :host {
@@ -18,7 +18,7 @@
     cursor: pointer;
   }
   button[hidden] {
-    display: none;
+    display: none !important;
   }
   svg {
     width: 22px;
@@ -149,7 +149,7 @@
   @media print {
     .button,
     .window {
-      display: none;
+      display: none !important;
     }
   }
 }

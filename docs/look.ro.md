@@ -8,22 +8,23 @@ Asistentul arată bine și dacă nu schimbi nimic: îți alegi doar culoarea. L�
 
 ## Ce poți alege
 
-| Parte     | Ce alegi                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Culori    | culoarea principală, fundalul și textul. Luminos, întunecat sau ca pagina. Varianta întunecată se face singură sau o alegi tu         |
+| Parte     | Ce alegi                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Culori    | culoarea principală, fundalul și textul. Luminos, întunecat sau ca pagina. Varianta întunecată se face singură sau o alegi tu                      |
 | Text      | unul dintre cele patru fonturi de pe dispozitivul vizitatorului sau fontul tău, fișier WOFF2 de cel mult 300 KB. Mărimea, între 14 și 20 de pixeli |
-| Fereastra | rotunjirea, lățimea, înălțimea, culoarea părții de sus, logo-ul, întrebările ca titluri sau în bule                                   |
-| Butonul   | cu text, rotund sau deloc. Una dintre cele patru pictograme sau imaginea ta. Colțul și distanța față de el                            |
-| Cuvinte   | textul butonului și al câmpului pentru întrebare, în fiecare limbă, la **Setări**                                                     |
-| CSS       | orice nu are un câmp al lui                                                                                                          |
+| Fereastra | rotunjirea, lățimea, înălțimea, culoarea părții de sus, logo-ul, întrebările ca titluri sau în bule                                                |
+| Butonul   | cu text, rotund sau deloc. Una dintre cele patru pictograme sau imaginea ta. Colțul și distanța față de el                                         |
+| Cuvinte   | textul butonului și al câmpului pentru întrebare, în fiecare limbă, la **Setări**                                                                  |
+| CSS       | orice nu are un câmp al lui                                                                                                                        |
 
 - Un text care nu se poate citi pe fundalul lui nu poate fi salvat.
-- Anunțul că vizitatorul vorbește cu un AI trebuie să rămână, pentru că îl cere legea europeană. Felurile obișnuite de a-l ascunde cu CSS nu au niciun efect.
+- Anunțul că vizitatorul vorbește cu un AI trebuie să rămână, pentru că îl cere legea europeană. CSS-ul tău nu îl schimbă.
+- Butonul de pe site apare cu fontul tău doar dacă site-ul are un font cu același nume. Altfel, fiecare vizitator ar trebui să îl încarce odată cu pagina.
 - Logo-ul poate fi orice imagine. Panoul face din ea un PNG mic.
 
 ## Folosește același aspect și în altă parte
 
-- La **Punct de plecare** sunt cinci variante. Ele păstrează culoarea ta principală, logo-ul, fontul, locul din pagină și CSS-ul.
+- La **Punct de plecare** sunt cinci variante. Ele păstrează culoarea ta principală, logo-ul, fontul tău, locul din pagină și CSS-ul, și schimbă tot restul.
 - **Copiază aspectul altui asistent** ia totul de la alt site din aceeași instalare.
 - Cu **Descarcă într-un fișier** și **Încarcă dintr-un fișier** îl duci în altă instalare. Imaginile și fonturile sunt în fișier.
 
@@ -55,11 +56,11 @@ La forma butonului alege **Fără** și pune `data-assistant-open` pe orice buto
 
 Acestea se scriu în codul de pe site, pe eticheta `script`, și au întâietate față de panou:
 
-| Atribut                          | Ce face                                            |
-| -------------------------------- | -------------------------------------------------- |
-| `data-theme="dark"`              | `light` (luminos) sau `dark` (întunecat)           |
-| `data-offset-x`, `data-offset-y` | distanța față de colț, în pixeli, cel mult 400     |
-| `data-locale="en"`               | limba. Fără el, este limba paginii                 |
+| Atribut                          | Ce face                                        |
+| -------------------------------- | ---------------------------------------------- |
+| `data-theme="dark"`              | `light` (luminos) sau `dark` (întunecat)       |
+| `data-offset-x`, `data-offset-y` | distanța față de colț, în pixeli, cel mult 400 |
+| `data-locale="en"`               | limba. Fără el, este limba paginii             |
 
 ## CSS propriu
 

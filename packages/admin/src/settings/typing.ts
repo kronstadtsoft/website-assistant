@@ -14,8 +14,15 @@ export function differences<Form extends object>(one: Form, other: Form): string
     .filter(([name, value]) => values.get(name) !== write(value))
     .map(([name]) => name);
 }
+/** The same for the same content, in whatever order its fields were put there. */
 function write(value: unknown): string {
-  return JSON.stringify(value);
+  return JSON.stringify(value, (_name, part: unknown) =>
+    typeof part === 'object' && part !== null && !Array.isArray(part)
+      ? Object.fromEntries(
+          Object.entries(part).toSorted(([one], [other]) => one.localeCompare(other)),
+        )
+      : part,
+  );
 }
 
 /** The form, with these fields taken from another one. */

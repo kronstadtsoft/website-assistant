@@ -25,7 +25,13 @@ export function createAssistant(settings: Settings): Assistant {
   host.use(settings.theme ?? themeOfPage());
   const chat = createChatWindow(settings, host, () => {
     button.hidden = false;
-    opener?.focus();
+    if (opener) {
+      opener.focus();
+      // The page can have hidden or dropped what they pressed, such as a link in a menu.
+      if (!opener.matches(':focus')) {
+        button.focus();
+      }
+    }
     opener = null;
   });
 

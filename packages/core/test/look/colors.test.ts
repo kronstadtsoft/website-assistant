@@ -59,8 +59,8 @@ describe('the colours of a look', () => {
         ...[paper, shade, press].flatMap((surface): [string, string][] => [
           [ink, surface],
           [soft, surface],
+          [wrong, surface],
         ]),
-        [wrong, paper],
       ];
     });
     expect(least).toBeGreaterThanOrEqual(4.5);

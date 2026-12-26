@@ -3,6 +3,24 @@
    The names of the classes are in docs/look.en.md, so that owners can rely on them.
    With "headings", question and answer read like a page: the question is a heading that stays in view, the answer is plain
    text, the source belongs to it. The accent is used for one thing only: what you can press to ask. */
+
+/* The law asks for this notice. "!important" in the first layer is stronger than in every later one, and nobody can add to
+   a layer without a name. So no rule of the owner changes how the notice looks or where it is. */
+@layer {
+  .scope,
+  .notice {
+    all: revert !important;
+    visibility: visible !important;
+    color: var(--ink) !important;
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+  }
+  .scope {
+    margin: 0 !important;
+    padding: 0.875rem 0 0.25rem !important;
+  }
+}
+
 @layer base {
   :root {
     --question: min(40dvh, 9rem); /* the most that a question covers while it stays in view */
@@ -111,11 +129,8 @@
     object-fit: contain;
   }
   [data-theme="dark"] .logo.light,
-  .logo.dark {
-    display: none;
-  }
-  [data-theme="dark"] .logo.dark {
-    display: block;
+  :root:not([data-theme="dark"]) .logo.dark {
+    display: none !important;
   }
   .title {
     flex: 1;
@@ -221,29 +236,13 @@
     outline-offset: -3px;
   }
   .intro {
-    padding: 0.875rem 0 0.25rem;
-  }
-  /* The law asks for this notice, so a rule that hides it does nothing: here, "!important" is stronger than in every later layer. */
-  .log,
-  .intro,
-  .scope,
-  .notice {
-    display: revert !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    clip-path: none !important;
-  }
-  .scope,
-  .notice {
-    position: static !important;
-    color: var(--ink) !important;
-    font-size: 1rem !important;
+    padding-bottom: 0.25rem;
   }
   .intro > .small {
     margin-top: 1rem;
   }
   .suggestions {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
   }
   .before {
     margin-top: 1rem;

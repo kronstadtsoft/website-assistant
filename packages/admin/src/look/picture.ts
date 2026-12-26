@@ -5,9 +5,9 @@ const HALF = 0.5;
 
 /** Null when the browser cannot show it. */
 export async function smallPicture(file: File): Promise<Blob | null> {
+  const picture = new Image();
+  picture.src = URL.createObjectURL(file);
   try {
-    const picture = new Image();
-    picture.src = await addressOf(file);
     await picture.decode();
     // A drawing made of lines can have no size of its own.
     const { naturalWidth: width, naturalHeight: height } = picture;
@@ -15,6 +15,8 @@ export async function smallPicture(file: File): Promise<Blob | null> {
     return longest === 0 ? null : await drawnWithin(picture, Math.min(1, MAX_LOOK.side / longest));
   } catch {
     return null;
+  } finally {
+    URL.revokeObjectURL(picture.src);
   }
 }
 
@@ -28,10 +30,4 @@ async function drawnWithin(picture: HTMLImageElement, scale: number): Promise<Bl
     canvas.toBlob(resolve, 'image/png');
   });
   return drawn && drawn.size > MAX_LOOK.picture ? drawnWithin(picture, scale * HALF) : drawn;
-}
-
-/** As text, because the panel lets no other kind of address show a picture. */
-async function addressOf(file: File): Promise<string> {
-  const data = new Uint8Array(await file.arrayBuffer());
-  return `data:${file.type};base64,${data.toBase64()}`;
 }

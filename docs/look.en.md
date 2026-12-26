@@ -8,22 +8,23 @@ The assistant looks good without any change: you only choose your colour. The pa
 
 ## What you can choose
 
-| Part    | Choices                                                                                                                       |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Colours | accent, background and text. Light, dark, or like the page. The dark version is made by itself, or you choose it              |
-| Text    | one of four fonts of the visitor's device, or your own as a WOFF2 file of at most 300 KB. The size, from 14 to 20 pixels        |
-| Window  | roundness, width, height, the colour of the top, your logo, and questions as headings or in bubbles                           |
-| Button  | with text, round, or none. One of four icons or your own picture. The corner, and the distance from it                       |
-| Words   | the text of the button and of the field for the question, in each language, under **Settings**                                |
-| CSS     | whatever has no field                                                                                                         |
+| Part    | Choices                                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Colours | accent, background and text. Light, dark, or like the page. The dark version is made by itself, or you choose it         |
+| Text    | one of four fonts of the visitor's device, or your own as a WOFF2 file of at most 300 KB. The size, from 14 to 20 pixels |
+| Window  | roundness, width, height, the colour of the top, your logo, and questions as headings or in bubbles                      |
+| Button  | with text, round, or none. One of four icons or your own picture. The corner, and the distance from it                   |
+| Words   | the text of the button and of the field for the question, in each language, under **Settings**                           |
+| CSS     | whatever has no field                                                                                                    |
 
 - Text that nobody could read on its background cannot be saved.
-- The notice that visitors talk to an AI has to stay, because EU law asks for it. The usual ways to hide it with CSS do nothing.
+- The notice that visitors talk to an AI has to stay, because EU law asks for it. Your CSS does not change it.
+- The button on the website shows your own font only when the website has a font with the same name. Otherwise every visitor would have to load it with each page.
 - A logo can be any picture. The panel makes it a small PNG.
 
 ## Use a look again
 
-- **Start from** has five looks. They keep your accent colour, logo, font, place on the page and CSS.
+- **Start from** has five looks. They keep your accent colour, logo, own font, place on the page and CSS, and set everything else.
 - **Copy the look of another assistant** takes everything from another site of the same installation.
 - **Download as a file** and **Load from a file** take it to another installation. Pictures and fonts are in the file.
 
@@ -55,11 +56,11 @@ Choose **None** as the shape of the button, and put `data-assistant-open` on any
 
 These go on the script tag, and they come before what the panel says:
 
-| Attribute                        | What it does                                      |
-| -------------------------------- | ------------------------------------------------- |
-| `data-theme="dark"`              | `light` or `dark`                                 |
+| Attribute                        | What it does                                       |
+| -------------------------------- | -------------------------------------------------- |
+| `data-theme="dark"`              | `light` or `dark`                                  |
 | `data-offset-x`, `data-offset-y` | the distance from the corner, in pixels, up to 400 |
-| `data-locale="en"`               | the language. Otherwise it is that of the page    |
+| `data-locale="en"`               | the language. Otherwise it is that of the page     |
 
 ## Your own CSS
 
