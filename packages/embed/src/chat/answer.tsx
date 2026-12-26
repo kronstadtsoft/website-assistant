@@ -5,7 +5,7 @@ import { contactsFor, isAnswered, textOf } from './language.ts';
 import { Sources } from './sources.tsx';
 import type { TurnProps } from './turn.tsx';
 
-/** The public term for what a trained model wrote. The AI Act asks that programs can see it too, in Art. 50(2). */
+/** The public term for what a trained model wrote. Art. 50(2) of the AI Act asks for a mark that programs can read. */
 const BY_AI = 'https://schema.org/TrainedAlgorithmicMediaDigitalSource';
 
 interface AnswerProps extends TurnProps {

@@ -2,7 +2,7 @@
 
 ## 0.1.1
 
-- Programs can see that an answer was written by an AI, as Art. 50(2) of the AI Act asks. [How, and what it covers](docs/architecture.md#privacy-and-eu-rules).
+- In the open chat, programs can see that an AI wrote an answer. [What the mark covers](docs/architecture.md#privacy-and-eu-rules).
 - The documents say what the product does and what the EU rules mean for it.
 
 ## 0.1.0

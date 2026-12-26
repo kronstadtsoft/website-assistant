@@ -2,13 +2,13 @@
 
 An AI assistant for any website. It answers visitors only from the pages of the site and from texts that its staff wrote, shows the source, and offers the site's contacts when it has no answer.
 
-- **Works on any website** with one line of code, on phones and computers, in Romanian and English. It is the same product for everybody: what differs is set in its panel.
+- **The chat works on any website** with one line of code, on phones and computers, in Romanian and English. It is the same product for everybody: what differs is set in its panel.
 - **Reads the website by itself,** every day or every week, and takes texts that the team adds.
-- **Models of Claude, OpenAI or Mistral,** with your own key. You see what it costs, set limits, and get an alert before they are reached.
+- **Models of Claude, OpenAI or Mistral,** with your own key. You see what it costs, set limits for a day and a month, and get a warning at the share of the monthly limit that you choose.
 - **A panel for the team** with four roles: texts, conversations, spending, alerts, history and backups. Nobody needs to write code.
-- **Made for EU rules:** it always says that it is an AI, keeps its database and files in the EU, and deletes conversations after a time that you choose.
+- **Made for EU rules:** it always says that it is an AI, keeps its database and files in the EU, and deletes conversations after a time that you choose. Questions go to the AI provider that you pick. [More about this](docs/architecture.md#privacy-and-eu-rules)
 
-On eight test websites that it had never seen, it gave a right answer to 93% of the questions that the website answers. [How that was measured, with all results](packages/evals/RESULTS.md)
+On eight test websites that it had never seen, and with Claude Haiku, it gave a right answer to 93% of the questions that the website answers. [All results, also where it was wrong](packages/evals/RESULTS.md)
 
 ![The website of a bicycle workshop with the open chat. It says that it is an AI assistant and offers three questions.](docs/images/chat.png)
 

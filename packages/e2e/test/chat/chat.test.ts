@@ -28,13 +28,11 @@ test('answers with its source, and stays when the visitor goes on', async ({ pag
 
 test('tells programs which answers a model wrote', async ({ page }) => {
   const chat = chatOn(page);
-  const mark = chat.last.locator(
-    '[itemtype="https://schema.org/Answer"] [itemprop="digitalSourceType"]',
-  );
+  const answer = chat.last.locator('[itemtype="https://schema.org/Answer"]');
   await chat.open();
   await chat.ask(QUESTION);
-  await expect(chat.last).toContainText('150 de lei');
-  await expect(mark).toHaveAttribute(
+  await expect(answer.locator('[itemprop="text"]')).toContainText('150 de lei');
+  await expect(answer.locator('[itemprop="digitalSourceType"]')).toHaveAttribute(
     'href',
     'https://schema.org/TrainedAlgorithmicMediaDigitalSource',
   );
@@ -43,7 +41,7 @@ test('tells programs which answers a model wrote', async ({ page }) => {
   await expect(chat.inside.getByRole('article')).toHaveCount(2);
   await expect(chat.last.getByRole('link').first()).toBeVisible();
   // What the team wrote for this case is no answer of a model.
-  await expect(mark).toHaveCount(0);
+  await expect(answer).toHaveCount(0);
 });
 
 test('has the focus as soon as it opens', async ({ page, isMobile, browserName }) => {
