@@ -5,6 +5,9 @@ import { contactsFor, isAnswered, textOf } from './language.ts';
 import { Sources } from './sources.tsx';
 import type { TurnProps } from './turn.tsx';
 
+/** The public term for what a trained model wrote. Art. 50(2) of the AI Act asks for a mark that programs can read. */
+const BY_AI = 'https://schema.org/TrainedAlgorithmicMediaDigitalSource';
+
 interface AnswerProps extends TurnProps {
   answer: TurnView;
 }
@@ -16,7 +19,10 @@ export function Answer({ view, turn, answer }: AnswerProps): JSX.Element {
   if (isAnswered(answer)) {
     return (
       <>
-        <p class="text">{text}</p>
+        <p class="text" itemScope itemType="https://schema.org/Answer">
+          <link itemProp="digitalSourceType" href={BY_AI} />
+          <span itemProp="text">{text}</span>
+        </p>
         <Sources sources={answer.sources} words={words} />
         <div class="rate">
           {[true, false].map((value) => {

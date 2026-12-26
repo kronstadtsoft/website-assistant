@@ -26,6 +26,24 @@ test('answers with its source, and stays when the visitor goes on', async ({ pag
   await expect(chat.last).toContainText('150 de lei');
 });
 
+test('tells programs which answers a model wrote', async ({ page }) => {
+  const chat = chatOn(page);
+  const answer = chat.last.locator('[itemtype="https://schema.org/Answer"]');
+  await chat.open();
+  await chat.ask(QUESTION);
+  await expect(answer.locator('[itemprop="text"]')).toContainText('150 de lei');
+  await expect(answer.locator('[itemprop="digitalSourceType"]')).toHaveAttribute(
+    'href',
+    'https://schema.org/TrainedAlgorithmicMediaDigitalSource',
+  );
+
+  await chat.ask('Vindeți avioane?');
+  await expect(chat.inside.getByRole('article')).toHaveCount(2);
+  await expect(chat.last.getByRole('link').first()).toBeVisible();
+  // What the team wrote for this case is no answer of a model.
+  await expect(answer).toHaveCount(0);
+});
+
 test('has the focus as soon as it opens', async ({ page, isMobile, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari waits until the visitor does something in the chat');
 
