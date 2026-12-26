@@ -116,7 +116,7 @@ The model has no tools and no access to data. **The checks lower the number of w
 - The operator gives one address. The assistant reads that page and all that lies under it, every day or every week, and when somebody asks for it. Staff see the state of every page and can leave pages out.
 - **It behaves as a guest.** It follows `robots.txt` and `noindex`, reads two pages at a time, and says its name, `WebsiteAssistant`.
 - **A page that needs a browser gets one.** Every page is first read with a plain request, which is quick and free. If it has fewer than 500 letters of text, Browser Run opens it at Cloudflare, runs its scripts and gives back what they wrote. This happens for any website, with nothing to set. A page that forbids to be read is not sent there. When the browser cannot show a page, what the plain request found is used, or for up to 30 days the last text if that is at least twice as long.
-- **What it does not see:** what a page loads only after a click or while somebody scrolls, the text in a frame of another website, and what scripts add to a page that has 500 letters without them.
+- **What it does not see:** what a page loads only after a click or while somebody scrolls, the text in a frame, and what scripts add to a page that has 500 letters without them.
 - **It keeps the main text only**, with its headings, lists and tables. Menus, cookie notices, buttons and what visitors wrote are left out, but a button that shows a price stays. Of the start page, what stands around the main text is kept too, without its links, because opening hours and contact details are often in the footer.
 - **One round goes on over many runs of the timer.** Pages come from the sitemap and from the links of the pages that were read, the start page first. A page on which two runs break off is given up until the next round and shown as one that failed, so that it cannot stop the others.
 - **A page that names another one as its original** (`canonical`) is left out only when that one was read before and has the same title, or when staff left it out. Many websites name a wrong one, and a text that is there twice does less harm than one that is missing.
@@ -220,7 +220,7 @@ Custom AI addresses, live handover to a person, voice, a hosted version for many
 
 ## What was tested
 
-**On a real Cloudflare account**, on 24 and 25.12.2026, with invented sites and few visitors: installation, upgrades without an interruption, the chat in Chrome, Firefox and Safari's engine, a chat on a website that is not on the list, addresses inside a network as a website, a lost database, and a restore from a backup.
+**On a real Cloudflare account**, on 24 and 25.12.2026, with invented sites and few visitors: installation, upgrades without an interruption, the chat in Chrome, Firefox and Safari's engine, a chat on a website that is not on the list, addresses inside a network as a website, a lost database, and a restore from a backup. On 26.12.2026, the reader with Browser Run, on 18 pages of 14 websites.
 
 How good the answers and the search are, with the limits that were set before, is in [packages/evals/RESULTS.md](../packages/evals/RESULTS.md). Five of the nine limits for answers are met, and it says which four are not. The search meets its limit in Romanian and misses it in English by one question.
 

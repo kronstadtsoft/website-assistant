@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- **The assistant reads websites that show their text only with JavaScript**, such as many shops. It opens these pages in a browser at Cloudflare, by itself. [How it works](docs/architecture.md#reading-the-website), and [what it costs](docs/operating.md#settings).
+- **The assistant reads websites that show their text only with JavaScript**, such as shops that load their products with it. It opens these pages in a browser at Cloudflare, by itself. [How it works](docs/architecture.md#reading-the-website), and [what it costs](docs/operating.md#settings).
 - A price on a button is read too, such as "from 28 lei" on the button that adds to the cart.
 - A page is read also when a window lies over it, such as one about cookies, and when it brings up to 5 MB of code.
 

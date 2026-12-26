@@ -34,10 +34,13 @@ export async function openedPage(
   } catch {
     return { ...plain, isPartial: true };
   }
-  if (opened.url !== null && placeOf(opened.url) !== placeOf(url)) {
+  if (opened.url !== null && !isSamePage(opened.url, url)) {
     return { state: 'moved', to: opened.url };
   }
   const shown = read(opened.html);
+  if (shown.state === 'too large') {
+    return { ...plain, isPartial: true };
+  }
   return isWithText(shown) ? both(plain, shown, opened.url !== null) : shown;
 }
 
@@ -46,14 +49,21 @@ function both(plain: WithText, shown: WithText, isReady: boolean): PageRead {
   const [before, after] = [lettersOf(plain), lettersOf(shown)];
   const page = before > after ? plain : shown;
   // A browser that shows less than there was, or nothing at all, had some trouble.
-  const isPartial = before >= CLEARLY * after || (!isReady && after < ENOUGH);
+  const isPartial = before >= CLEARLY * after || !isReady;
   const links = [...new Set([...plain.links, ...shown.links])];
   return { ...page, links, ...(isPartial && { isPartial }) };
 }
 
-/** Scripts often add something behind the address, or a slash. That is the same page. */
-function placeOf(address: string): string {
-  const { origin, pathname } = new URL(address);
+/** Scripts often add something behind the address, or a slash. */
+function isSamePage(shown: string, asked: string): boolean {
+  const [one, other] = [new URL(shown), new URL(asked)];
+  return (
+    placeOf(one) === placeOf(other) &&
+    [...other.searchParams].every(([name, value]) => one.searchParams.getAll(name).includes(value))
+  );
+}
+
+function placeOf({ origin, pathname }: URL): string {
   return `${origin}${pathname.replace(/\/$/u, '')}`;
 }
 

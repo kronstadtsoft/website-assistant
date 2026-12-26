@@ -19,6 +19,15 @@ describe('a page behind an open window', () => {
     expect(await textOf(page)).toBe(TEXT);
   });
 
+  it('is read with all its sections, also when each of them is short', async () => {
+    const sections = ['Orar', 'Livrare', 'Prețuri'].map(
+      (name) => `<section aria-hidden="true"><p>${name}: ${TEXT}</p></section>`,
+    );
+    const bar = `<p>${'Livrare gratuită. '.repeat(6)}</p>`;
+    const text = await textOf(bar + sections.join('') + WINDOW);
+    expect(text.match(/Orar|Livrare:|Prețuri/gu)).toStrictEqual(['Orar', 'Livrare:', 'Prețuri']);
+  });
+
   it('is read with its header and its footer', async () => {
     const [header, footer] = ['header', 'footer'].map(
       (tag) => `<${tag} aria-hidden="true"><p>Sună la ${tag}.</p></${tag}>`,

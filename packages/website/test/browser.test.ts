@@ -56,7 +56,9 @@ describe('a page that is almost empty', () => {
   it.each([
     ['a short text that was ready', '<p>Meniul zilei.</p>', URL, false],
     ['a short text that was not ready', '<p>Se încarcă…</p>', null, true],
-    ['a long text that was not ready', FULL, null, false],
+    ['a long text that was not ready', FULL, null, true],
+    ['a long text that was ready', FULL, URL, false],
+    ['more parts than anybody can read', '<b>a</b>'.repeat(40_000), URL, true],
     ['nothing', '<div id="root"></div>', URL, true],
   ])(
     'says whether there can be more, when the browser shows %s',
@@ -64,6 +66,15 @@ describe('a page that is almost empty', () => {
       const { visit } = websitesOf({ [URL]: EMPTY }, browserWith(html, url));
       const page = await visit.read(URL, false);
       expect('isPartial' in page).toBe(isPartial);
+    },
+  );
+
+  it.each(['id=1', 'pagina=99', ''])(
+    'is another one when it led from "?id=99" to "?%s"',
+    async (query) => {
+      const to = `${URL}?${query}`;
+      const { visit } = websitesOf({ [`${URL}?id=99`]: EMPTY }, browserWith(SHOWN, to));
+      expect(await visit.read(`${URL}?id=99`, false)).toStrictEqual({ state: 'moved', to });
     },
   );
 
