@@ -80,7 +80,7 @@ export async function writeWorkerFiles(
 
 function configFor(worker: WorkerName, { name, databaseId, settings }: Named): Config {
   const file = configOf(worker);
-  const { $schema: _, ai, send_email: email, ...base } = readRawConfig({ config: file }).rawConfig;
+  const { base, optional } = partsOf(readRawConfig({ config: file }).rawConfig, settings);
   const inFolder = (relative = ''): string => path.resolve(path.dirname(file), relative);
   const { address, vars } = GIVEN[worker];
   return {
@@ -104,9 +104,24 @@ function configFor(worker: WorkerName, { name, databaseId, settings }: Named): C
       ...limit,
       namespace_id: limitIdFor(name, limit.namespace_id),
     })),
-    ...(settings.WORKERS_AI === 'yes' && { ai }),
-    // Without a sender nobody uses it, and an account may not have the Email Service.
-    ...(email && settings.ALERTS_FROM !== '' && { send_email: email }),
+    ...optional,
+  };
+}
+
+/** What every installation has, and what this one wants of the rest. */
+function partsOf(
+  config: Config,
+  settings: InstallationSettings,
+): { base: Config; optional: Config } {
+  const { $schema: _, ai, browser, send_email: email, ...base } = config;
+  return {
+    base,
+    optional: {
+      ...(settings.WORKERS_AI === 'yes' && { ai }),
+      ...(browser && settings.BROWSER === 'yes' && { browser }),
+      // Without a sender nobody uses it, and an account may not have the Email Service.
+      ...(email && settings.ALERTS_FROM !== '' && { send_email: email }),
+    },
   };
 }
 

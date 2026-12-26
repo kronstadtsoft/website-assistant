@@ -1,6 +1,7 @@
 // Gets one public address as text.
 import type { PageRead } from '@website-assistant/core';
 import { webAddress } from '@website-assistant/core/website-address';
+import { bytesWithin } from './bytes.ts';
 
 /** The name that a website uses in its rules for this reader. */
 export const NAME = 'WebsiteAssistant';
@@ -64,7 +65,7 @@ export async function fetchText(
       return { ok: false, problem };
     }
     const { body, headers } = response;
-    const bytes = await unpacked(await bytesOf(body, mostBytes), mostBytes);
+    const bytes = await unpacked(await bytesWithin(body, mostBytes), mostBytes);
     signal.throwIfAborted();
     return bytes
       ? { ok: true, url, text: decode(bytes, headers), headers }
@@ -117,30 +118,6 @@ function movedTo(location: string, url: string): Problem {
   return to === null || to === url ? { state: 'failed' } : { state: 'moved', to };
 }
 
-/** Null when there are too many. */
-async function bytesOf(
-  body: ReadableStream<Uint8Array> | null,
-  most: number,
-): Promise<Uint8Array<ArrayBuffer> | null> {
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  const reader = body?.getReader();
-  for (let read = await reader?.read(); read?.value; read = await reader?.read()) {
-    chunks.push(read.value);
-    length += read.value.length;
-    if (length > most) {
-      return null;
-    }
-  }
-  const bytes = new Uint8Array(length);
-  let at = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, at);
-    at += chunk.length;
-  }
-  return bytes;
-}
-
 /** How a packed file begins. Lists of pages often are, and not every website says so. */
 const PACKED = { first: 31, second: 139 } as const;
 
@@ -150,7 +127,7 @@ async function unpacked(
   most: number,
 ): Promise<Uint8Array | null> {
   return bytes?.[0] === PACKED.first && bytes[1] === PACKED.second
-    ? bytesOf(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), most)
+    ? bytesWithin(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), most)
     : bytes;
 }
 

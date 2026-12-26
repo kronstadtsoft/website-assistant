@@ -51,7 +51,7 @@ Asistentul citește singur paginile, în fiecare zi sau în fiecare săptămân�
 
 - Lângă fiecare pagină vezi dacă este folosită. Dacă nu, deschide-o și vezi de ce.
 - Pentru paginile care nu contează, folosește **Pagini excluse**. Exclude și paginile pe care scriu străini, cum este un forum. O afirmație falsă de acolo poate ajunge într-un răspuns.
-- Asistentul nu citește PDF-uri și imagini. Ce contează din ele se scrie ca text.
+- Asistentul nu citește PDF-uri, imagini și nici ce se încarcă în pagină abia după un clic sau la derulare. Ce contează din ele se scrie ca text.
 
 ## Vizitatorii și datele lor
 

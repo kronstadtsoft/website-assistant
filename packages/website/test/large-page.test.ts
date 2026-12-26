@@ -19,7 +19,8 @@ describe('a small page that would become a very large one', () => {
   });
 
   it('is read when it only has long scripts', async () => {
-    const script = `<script>${'if (a < b) {}'.repeat(100_000)}</script>`;
+    // Many shops send all that their scripts will show.
+    const script = `<script>${'if (a < b) {}'.repeat(350_000)}</script>`;
     expect(await textOf(`<p>Text.</p>${script}`)).toBe('Text.');
   });
 

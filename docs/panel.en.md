@@ -51,7 +51,7 @@ The assistant reads the pages by itself, every day or every week. After an impor
 
 - Beside each page you see whether it is used. If it is not, open it to see why.
 - For pages that do not matter, use **Excluded pages**. Exclude also the pages where strangers write, such as a forum. A false statement there can end up in an answer.
-- The assistant does not read PDF files and pictures. Write what matters from them as a text.
+- The assistant does not read PDF files, pictures, and what a page loads only after a click or while you scroll. Write what matters from them as a text.
 
 ## Visitors and their data
 

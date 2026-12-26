@@ -2,6 +2,7 @@
 // always in Europe.
 import type { Embedder } from '@website-assistant/core';
 import { z } from 'zod';
+import { inTime } from './in-time.ts';
 
 /** It knows a hundred languages, Romanian too. */
 const MODEL = '@cf/baai/bge-m3';
@@ -41,25 +42,6 @@ export function workersAiEmbedder(ai: WorkersAi): Embedder {
       return vectors;
     },
   };
-}
-
-/** Fails when the time is over, because it is not written anywhere that the binding stops then. */
-async function inTime(within: number, work: (signal: AbortSignal) => Promise<void>): Promise<void> {
-  const tooSlow = new Error('too slow');
-  if (within <= 0) {
-    throw tooSlow;
-  }
-  const control = new AbortController();
-  const { promise: givenUp, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(() => {
-    control.abort(tooSlow);
-    reject(tooSlow);
-  }, within);
-  try {
-    await Promise.race([work(control.signal), givenUp]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 function requestsOf(texts: string[]): string[][] {

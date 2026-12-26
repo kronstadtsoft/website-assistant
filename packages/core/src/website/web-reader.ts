@@ -8,12 +8,19 @@ interface PageText {
   sameAs: string | null;
 }
 
+interface Found {
+  links: string[];
+  /** The page needs a browser, and that could not show it now. So a longer text from before says more. */
+  isPartial?: true;
+}
+
 /** What came of reading a page. `links` are all addresses that it leads to, on any website. */
 export type PageRead =
-  | (PageText & { state: 'read'; links: string[] })
+  | (PageText & Found & { state: 'read' })
   | { state: 'moved'; to: string }
   /** It can be there without a word for us, and still lead to others. */
-  | { state: 'no text' | 'not allowed'; links: string[] }
+  | (Found & { state: 'no text' })
+  | { state: 'not allowed'; links: string[] }
   | { state: Extract<PageState, 'missing' | 'refused' | 'failed' | 'not a page' | 'too large'> };
 
 /** The pages that a website names itself, on any website. */
@@ -28,7 +35,10 @@ export interface Visit {
   listed: (address: string) => Promise<Listed>;
   /** Whether the website lets us read this page, by its rules. True when nobody can tell now. */
   allows: (url: string) => Promise<boolean>;
-  /** One request, besides the one for the rules. Never throws because of the page. The start page is the one where the contact details around every page count. */
+  /**
+   * One request, besides the one for the rules, and a browser for a page that needs one. Never throws because of the page.
+   * The start page is the one where the contact details around every page count.
+   */
   read: (url: string, isStart: boolean) => Promise<PageRead>;
 }
 

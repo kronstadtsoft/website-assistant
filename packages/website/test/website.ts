@@ -4,7 +4,7 @@ import type { Listed, PageRead, Visit } from '@website-assistant/core';
 import { must } from '@website-assistant/core/must';
 import { partsOf } from '@website-assistant/core/parts';
 import { onTestFinished } from 'vitest';
-import { createWebReader } from '../src/index.ts';
+import { createWebReader, type OpenPage } from '../src/index.ts';
 
 interface Answer {
   status?: number;
@@ -65,7 +65,10 @@ export async function websiteOf(answers: Record<string, string | Answer>): Promi
 }
 
 /** Websites with any address. Nobody really asks them. What is not in the list is missing. */
-export function websitesOf(answers: Record<string, string | Answer>): {
+export function websitesOf(
+  answers: Record<string, string | Answer>,
+  openPage?: OpenPage,
+): {
   visit: Visit;
   asked: string[];
 } {
@@ -83,7 +86,7 @@ export function websitesOf(answers: Record<string, string | Answer>): {
       status,
       headers,
     });
-  });
+  }, openPage);
   return { visit: visit(), asked };
 }
 

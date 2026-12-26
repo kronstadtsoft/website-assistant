@@ -29,6 +29,7 @@ describe('the settings of an installation', () => {
       CHAT_ORIGIN: 'https://chat.example.com',
       ORIGIN: 'https://panel.example.com',
       WORKERS_AI: 'yes',
+      BROWSER: 'yes',
     });
     expect(await readSettings(file)).toStrictEqual(made);
   });
@@ -48,8 +49,8 @@ describe('the settings of an installation', () => {
   });
 
   it.each([
-    { line: 'ALERT_FROM=a@example.com', says: 'line 19: there is no such setting' },
-    { line: 'RETS_KEY=x', says: 'line 19: there is no such setting' },
+    { line: 'ALERT_FROM=a@example.com', says: 'line 20: there is no such setting' },
+    { line: 'RETS_KEY=x', says: 'line 20: there is no such setting' },
     { line: 'ALERTS_FROM=nobody', says: 'ALERTS_FROM: an e-mail address, or nothing' },
     { line: 'ALERTS_WEBHOOK=http://hooks.example.com', says: 'ALERTS_WEBHOOK: an address with' },
     { line: 'ACCESS_TEAM=https://x.cloudflareaccess.com', says: 'ACCESS_AUDIENCE: set together' },
@@ -66,7 +67,7 @@ describe('the settings of an installation', () => {
     await makeSettings(file, GIVEN);
     await writeFile(file, `${await readFile(file, 'utf8')}export  aVerySecretKey=\n`);
     const reading = readSettings(file);
-    await expect(reading).rejects.toThrow('line 19: there is no such setting');
+    await expect(reading).rejects.toThrow('line 20: there is no such setting');
     await expect(reading).rejects.not.toThrow('aVerySecretKey');
   });
 

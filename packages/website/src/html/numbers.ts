@@ -8,6 +8,24 @@ export function isOffer(text: string): boolean {
   return text.search(PRICE) !== -1 && /\p{L}/u.test(text.replaceAll(PRICE, ''));
 }
 
+const AMOUNT = String.raw`(?:(?:(?<!\p{L})(?:lei|ron)|[€$£])\s?\d[\d.,]*|\d[\d.,]*\s?${CURRENCY})`;
+const AMOUNTS = new RegExp(AMOUNT, 'giu');
+const TO = String.raw`\s*(?:[-\u2013\u2014]|(?<!\p{L})(?:la|to|și|and)(?!\p{L}))\s*`;
+/**
+ * What a filter asks for: two prices, "from 10 to 500 lei", or "10 - 500 lei" alone. In "Menu 2 - 28 lei" the first
+ * number belongs to the name.
+ */
+const FROM_TO = new RegExp(
+  String.raw`(?:${AMOUNT}|(?<!\p{L})(?:de la|from|între|between)\s+\d[\d.,]*|^\s*\d[\d.,]*(?=[^\p{L}]*${CURRENCY}\s*$))${TO}${AMOUNT}`,
+  'iu',
+);
+
+/** Whether a button says what something costs, such as "from 28 lei". The one of an empty cart says 0. */
+export function isPriceTag(text: string): boolean {
+  const amounts = text.match(AMOUNTS) ?? [];
+  return amounts.some((one) => /[1-9]/u.test(one)) && !FROM_TO.test(text);
+}
+
 /** Stands before raised digits until the whole line is there. */
 const MARK = '\u{E000}';
 

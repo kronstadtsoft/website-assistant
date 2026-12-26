@@ -135,7 +135,8 @@ class Run {
         : null;
     const found = this.#pages.add(foundIn(read, original, page.rank, address), () => this.#newId());
     const { state, text } = await resultOf(read, page.url);
-    const { outdated, ...result } = this.#pages.finish(page, { state, text, original });
+    const isPartial = 'isPartial' in read;
+    const { outdated, ...result } = this.#pages.finish(page, { state, text, isPartial, original });
     const at = clock.now();
     await rounds.save(
       this.#round,
