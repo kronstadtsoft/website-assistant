@@ -4,12 +4,14 @@ Tot ce urmează se găsește în panou, la **Aspect**. Poate fi schimbat de un a
 
 Asistentul arată bine și dacă nu schimbi nimic: îți alegi doar culoarea. Lângă câmpuri vezi ce vor vedea vizitatorii, pe calculator și pe telefon, pe o pagină luminoasă și pe una întunecată. Până nu apeși **Salvează**, nu vede nimeni altcineva.
 
+![Pagina Aspect din panou. În stânga sunt cinci variante de pornire și culorile, în dreapta chatul așa cum îl vor vedea vizitatorii.](images/look.png)
+
 ## Ce poți alege
 
 | Parte     | Ce alegi                                                                                                                             |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Culori    | culoarea principală, fundalul și textul. Luminos, întunecat sau ca pagina. Varianta întunecată se face singură sau o alegi tu         |
-| Text      | unul dintre cele patru fonturi pe care le are orice dispozitiv, sau fontul tău, fișier WOFF2 de cel mult 300 KB. Mărimea, între 14 și 20 de pixeli |
+| Text      | unul dintre cele patru fonturi de pe dispozitivul vizitatorului sau fontul tău, fișier WOFF2 de cel mult 300 KB. Mărimea, între 14 și 20 de pixeli |
 | Fereastra | rotunjirea, lățimea, înălțimea, culoarea părții de sus, logo-ul, întrebările ca titluri sau în bule                                   |
 | Butonul   | cu text, rotund sau deloc. Una dintre cele patru pictograme sau imaginea ta. Colțul și distanța față de el                            |
 | Cuvinte   | textul butonului și al câmpului pentru întrebare, în fiecare limbă, la **Setări**                                                     |

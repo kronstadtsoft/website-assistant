@@ -4,12 +4,14 @@ Everything here is under **Look** in the panel, and an administrator or an owner
 
 The assistant looks good without any change: you only choose your colour. The page shows beside the fields what visitors will see, on a computer and a phone, on a light and a dark page. Nobody else sees it before you press **Save**.
 
+![The page Look in the panel. On the left are five looks to start from and the colours, on the right the chat as visitors will see it.](images/look.png)
+
 ## What you can choose
 
 | Part    | Choices                                                                                                                       |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Colours | accent, background and text. Light, dark, or like the page. The dark version is made by itself, or you choose it              |
-| Text    | one of four fonts that every device has, or your own as a WOFF2 file of at most 300 KB. The size, from 14 to 20 pixels        |
+| Text    | one of four fonts of the visitor's device, or your own as a WOFF2 file of at most 300 KB. The size, from 14 to 20 pixels        |
 | Window  | roundness, width, height, the colour of the top, your logo, and questions as headings or in bubbles                           |
 | Button  | with text, round, or none. One of four icons or your own picture. The corner, and the distance from it                       |
 | Words   | the text of the button and of the field for the question, in each language, under **Settings**                                |
