@@ -1,6 +1,7 @@
 // What staff do again and again in the panel.
 import type { Page } from '@playwright/test';
 import type { Place } from './place.ts';
+import { expect } from './test.ts';
 import { panelWords as words } from './words.ts';
 
 /** Uses the link that somebody was given, and arrives on the first page. */
@@ -20,8 +21,17 @@ export async function createSite(
   await page.getByRole('heading', { name: words.overview.toDo }).waitFor();
 }
 
-export async function saveSettings(page: Page): Promise<void> {
-  await page.getByRole('button', { name: words.settings.save, exact: true }).click();
+/** Waits for the answer to this save. The message alone may still be the one of the save before. */
+export async function saveSettings(page: Page, button = words.settings.save): Promise<void> {
+  const [answer] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' &&
+        /\/api\/sites\/[^/]+\/settings$/u.test(response.url()),
+    ),
+    page.getByRole('button', { name: button, exact: true }).click(),
+  ]);
+  expect(answer.ok()).toBe(true);
   await page.getByText(words.settings.savedLive).waitFor();
 }
 

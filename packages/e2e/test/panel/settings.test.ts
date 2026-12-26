@@ -56,8 +56,7 @@ test('two colleagues can change the settings at the same time', async ({ place, 
     await ion.getByRole('button', { name: words.settings.save, exact: true }).click();
     await expect(ion.getByText(words.settings.clash(fields.name))).toBeVisible();
     await expect(ion.getByLabel(fields.name)).toHaveValue('Numele lui Ion');
-    await ion.getByRole('button', { name: words.settings.saveMine }).click();
-    await expect(ion.getByText(words.settings.savedLive)).toBeVisible();
+    await saveSettings(ion, words.settings.saveMine);
     await ana.reload();
     await expect(ana.getByLabel(fields.name)).toHaveValue('Numele lui Ion');
   });
