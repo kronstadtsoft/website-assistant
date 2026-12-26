@@ -55,8 +55,9 @@ Chatul poate face parte dintr-o pagină, de exemplu din cea de ajutor. Pune aces
 ```
 
 - Ocupă toată lățimea locului în care stă și este la fel de înalt ca fereastra. Le poți schimba pe amândouă din CSS-ul site-ului, de exemplu `website-assistant { height: 32rem }`.
-- Se încarcă atunci când vizitatorul ajunge aproape de el. Pe pagina care îl are nu mai apare butonul din colț.
+- Se încarcă atunci când vizitatorul ajunge aproape de el. Cât timp se vede în pagină, butonul din colț nu mai apare. Când e ascuns, de exemplu într-o filă închisă, butonul e la locul lui.
 - Pagina îl poate adăuga sau scoate oricând.
+- Într-o pagină trebuie să se vadă unul singur. Toate au aceeași conversație.
 
 ## Butoanele și formularele site-ului
 
@@ -69,12 +70,14 @@ Merg și dacă pagina le adaugă mai târziu, și alături de butonul nostru. Da
 <!-- Îl deschide și pune întrebarea aceasta. -->
 <a href="/livrare" data-assistant-ask="Cât durează livrarea?">Livrarea</a>
 
-<!-- Îl deschide și întreabă ce a scris vizitatorul în primul câmp. -->
+<!-- Îl deschide și întreabă ce a scris vizitatorul în primul câmp de text. -->
 <form action="/contact" data-assistant-ask>
   <input aria-label="Întrebarea ta" placeholder="Întreabă asistentul AI" />
   <button>Întreabă</button>
 </form>
 ```
+
+Dacă un script de pe site oprește formularul cu `preventDefault()`, nu se întreabă nimic. Verificările tale merg deci mai departe.
 
 Spune lângă formularul tău că răspunde un AI. O spune și chatul, dar abia după ce se deschide.
 

@@ -7,6 +7,7 @@
 - **The chat can be a part of a page,** with `<website-assistant></website-assistant>`. [How to embed it](docs/look.en.md#in-a-page)
 - **Your own buttons and forms can ask a question,** with the attribute `data-assistant-ask`.
 - The greeting can be changed in each language.
+- While the keyboard of a phone is open, the whole chat stays in sight, from its title to the field.
 - An assistant that you have keeps its look. Choose **Standard** under **Look** to give it the new one. It keeps your colour, logo and font.
 
 ## 0.3.0

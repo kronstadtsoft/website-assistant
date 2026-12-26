@@ -63,6 +63,14 @@ export const SiteSettings = z
 export type SiteSettings = z.infer<typeof SiteSettings>;
 
 const WithoutLook = z.looseObject({ color: z.string(), side: z.string() });
+/** What every site looked like then. The look of a new site can change, and theirs stays. */
+const LOOK_WITHOUT_CHOICE = {
+  font: 'system',
+  corners: 16,
+  header: 'plain',
+  questions: 'headings',
+  window: { width: 408, height: 680 },
+};
 /** As they are in the database. Up to version 0.2, a site had a colour and a corner in place of a look. */
 export const StoredSettings = z.preprocess((stored) => {
   const old = WithoutLook.safeParse(stored);
@@ -70,7 +78,7 @@ export const StoredSettings = z.preprocess((stored) => {
     return stored;
   }
   const { color, side, ...others } = old.data;
-  return { ...others, look: { colors: { accent: color }, side } };
+  return { ...others, look: { ...LOOK_WITHOUT_CHOICE, colors: { accent: color }, side } };
 }, SiteSettings);
 
 /** What version 0.3 can read, so that whoever goes back to it still has every site, with what is nearest to its look. */

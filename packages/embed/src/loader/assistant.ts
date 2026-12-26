@@ -3,7 +3,7 @@ import { createOpenButton } from './button.ts';
 import { createChatWindow } from './chat-window.ts';
 import { createHost, type Host } from './host.ts';
 import { listenToPage } from './openers.ts';
-import type { Place } from './place.ts';
+import { createPlaces, type Place } from './places.ts';
 import type { Settings } from './settings.ts';
 import { themeOfPage } from './theme.ts';
 
@@ -13,33 +13,28 @@ export interface Assistant {
   hide: () => void;
   /** Colours, sizes and the place on the page, while everything goes on. */
   dress: Host['dress'];
-  /** The page itself has a place for the chat. As long as it has one, there is no button and no window. */
-  moveInto: (place: Place) => void;
-  moveOutOf: (place: Place) => void;
+  /** The page itself has a place for the chat. As long as it shows one, there is no button and no window. */
+  placeChanged: (place: Place) => void;
   leave: () => void;
 }
 
 export function createAssistant(settings: Settings): Assistant {
   const host = createHost(settings);
   const button = createOpenButton(settings);
-  const places = new Set<Place>();
+  const places = createPlaces();
   /** What somebody pressed. They are there again after they closed the window. */
   let opener: HTMLElement | null = null;
   host.use(settings.theme ?? themeOfPage());
   const chat = createChatWindow(settings, host, () => {
     comeBack();
     if (opener) {
-      opener.focus();
-      // The page can have hidden or dropped what they pressed, such as a link in a menu.
-      if (!opener.matches(':focus')) {
-        button.focus();
-      }
+      focusFirst(opener, button);
     }
     opener = null;
   });
 
   function open(from: HTMLElement | null, question: string): void {
-    const [place] = places;
+    const place = places.shown();
     if (place) {
       place.open();
     } else {
@@ -57,9 +52,11 @@ export function createAssistant(settings: Settings): Assistant {
     button.classList.remove('new');
   }
   function comeBack(): void {
-    button.hidden = places.size > 0;
+    button.hidden = chat.element.open || places.shown() !== undefined;
   }
   function startAfresh(): void {
+    // The page has changed, so the focus stays where it is.
+    opener = null;
     chat.reset();
     comeBack();
   }
@@ -81,17 +78,25 @@ export function createAssistant(settings: Settings): Assistant {
     },
     hide: chat.close,
     dress: host.dress,
-    moveInto(place) {
-      places.add(place);
-      startAfresh();
-    },
-    moveOutOf(place) {
-      places.delete(place);
-      comeBack();
+    placeChanged(place) {
+      places.note(place);
+      if (places.shown()) {
+        startAfresh();
+      } else {
+        comeBack();
+      }
     },
     leave() {
       stopListening();
       host.leave();
     },
   };
+}
+
+/** The page can have hidden or dropped what they pressed, such as a link in a menu. */
+function focusFirst(opener: HTMLElement, button: HTMLElement): void {
+  opener.focus();
+  if (!opener.matches(':focus')) {
+    button.focus();
+  }
 }

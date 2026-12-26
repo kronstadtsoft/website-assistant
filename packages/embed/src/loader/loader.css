@@ -1,6 +1,7 @@
 /* The button and the window. They live in a shadow root, so the page and these rules do not touch each other.
    The script sets --sa-scheme, --sa-zoom and the places: --sa-left, --sa-right and --sa-bottom of the button, and the
-   same of the window. All other variables come from the look of the site (`buttonCss`).
+   same of the window. --top, --seen and --covered are there while a keyboard covers a part of the page. All other
+   variables come from the look of the site (`buttonCss`).
    All of it is in the layer "base", so that every rule of the owner is stronger. Only what is hidden stays hidden. */
 @layer base {
   /* The rules of the site still reach this outer element, so everything on it is said with !important. */
@@ -79,12 +80,13 @@
   .window {
     box-sizing: border-box;
     position: fixed;
-    inset: auto var(--sa-window-right) var(--sa-window-bottom) var(--sa-window-left);
+    inset: auto var(--sa-window-right) calc(var(--sa-window-bottom) + var(--covered, 0px))
+      var(--sa-window-left);
     margin: 0;
     padding: 0;
     border: 0;
     width: min(var(--width), 100vw - 24px);
-    height: min(var(--height), 100dvh - var(--sa-window-bottom) - 20px);
+    height: min(var(--height), var(--seen, 100dvh) - var(--sa-window-bottom) - 20px);
     max-width: none;
     max-height: none;
     border-radius: var(--round);
@@ -110,6 +112,9 @@
     display: block;
     height: min(var(--height), 90dvh);
   }
+  :host(website-assistant[hidden]) {
+    display: none;
+  }
   .place {
     position: relative;
     height: 100%;
@@ -124,11 +129,16 @@
   }
   /* On a small screen the window is the whole screen. */
   .window.full {
-    inset: 0;
+    inset: var(--top, 0) 0 auto;
     width: 100%;
-    height: 100dvh;
+    height: var(--seen, 100dvh);
     border-radius: 0;
     box-shadow: none;
+  }
+  /* An iPhone shows the page through its keyboard and its bars. This covers it there, from the second time on. */
+  .window.full::backdrop {
+    inset: calc(var(--top, 0px) + var(--seen, 100dvh)) 0 -100dvh;
+    background: var(--paper);
   }
   p {
     position: absolute;

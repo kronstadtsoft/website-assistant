@@ -40,11 +40,10 @@ describe('the settings of a site', () => {
   });
 
   it('are those of version 0.2, where nobody has saved them since', async () => {
-    const { look, ...others } = sampleSettings();
+    const { look: _look, ...others } = sampleSettings();
     await saveAs({ settings: { ...others, color: '#1b4332', side: 'left' }, with_look: null });
-    const colors = { ...look.colors, accent: '#1b4332' };
     expect(await current()).toMatchObject({
-      settings: { look: { ...look, colors, side: 'left' } },
+      settings: { look: { colors: { accent: '#1b4332' }, side: 'left', header: 'plain' } },
     });
   });
 });

@@ -74,10 +74,7 @@ export function startChat({ id, requests, storage }: Source): () => void {
     }
   });
   listenToHostPage(screen.focus, (question) => {
-    // While another answer is on its way, it waits in the field.
-    if (conversation?.ask(question) === false) {
-      conversation.write(question);
-    }
+    conversation?.askFromPage(question);
   });
   start();
   return start;

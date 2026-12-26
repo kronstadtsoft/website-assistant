@@ -3,7 +3,12 @@ import type { Locale, PublicSite } from '@website-assistant/core';
 import type { Connection, Which } from '../connection/connection.ts';
 import { MESSAGES } from '../messages/messages.ts';
 import { type Asking, createAsking } from './asking.ts';
-import { type ChatStore, type ChatStoreDeps, createChatStore } from './chat-store.ts';
+import {
+  type ChatStore,
+  type ChatStoreDeps,
+  createChatStore,
+  isBeingAnswered,
+} from './chat-store.ts';
 import { LANGUAGE_KEY } from './language.ts';
 import { createRating, type Rating } from './rating.ts';
 import type { Screen } from './screen.ts';
@@ -22,6 +27,8 @@ export interface Conversation extends Pick<ChatStore, 'state' | 'listen'>, Askin
   start: () => void;
   /** Keeps what is written in the field. */
   write: (draft: string) => void;
+  /** While another answer is on its way, it waits in the field, but not in place of what the visitor writes there. */
+  askFromPage: (question: string) => void;
   speak: (locale: Locale) => void;
   startOver: () => void;
   remove: (which: Which) => Promise<void>;
@@ -59,6 +66,16 @@ export function createConversation(deps: ConversationDeps): Conversation {
       });
     },
     write: (draft) => change({ draft }),
+    askFromPage(question) {
+      const { turns, draft } = state();
+      // Somebody can press a button twice.
+      const isOnItsWay = turns.some(
+        (turn) => isBeingAnswered(turn) && turn.question === question.trim(),
+      );
+      if (!isOnItsWay && !asking.ask(question) && draft === '') {
+        change({ draft: question });
+      }
+    },
     speak(locale) {
       storage.keepText(LANGUAGE_KEY, locale);
       change({ ...CLOSED, locale });

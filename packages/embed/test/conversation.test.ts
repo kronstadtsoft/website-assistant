@@ -70,6 +70,19 @@ describe(createConversation, () => {
       expect(conversation.state().draft).toBe('Cât cos');
     });
 
+    it('asks what the page says, or keeps it in the field while another answer is on its way', () => {
+      const { conversation, asked } = openChat();
+      conversation.askFromPage('Când?');
+      // Somebody pressed the button twice.
+      conversation.askFromPage('Când?');
+      expect(asked).toHaveLength(1);
+      expect(conversation.state().draft).toBe('');
+      conversation.askFromPage('Unde?');
+      expect(conversation.state().draft).toBe('Unde?');
+      conversation.askFromPage('Cât?');
+      expect(conversation.state().draft).toBe('Unde?');
+    });
+
     it('can cancel, and send the same question again', async () => {
       const chat = openChat();
       chat.conversation.ask('Când?');

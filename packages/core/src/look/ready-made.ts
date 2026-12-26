@@ -37,6 +37,11 @@ export function startFrom(name: keyof typeof READY_MADE, own: Look): Look {
     header: look.header,
     questions: look.questions,
     window: look.window,
-    button: { ...look.button, icon: button.icon, picture: button.picture },
+    button: {
+      // Who has no button of ours has one of the website.
+      shape: button.shape === 'none' ? 'none' : look.button.shape,
+      icon: button.icon,
+      picture: button.picture,
+    },
   };
 }

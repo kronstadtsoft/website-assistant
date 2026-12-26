@@ -35,7 +35,7 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
   let isReady = false;
   let patience = 0;
 
-  addEventListener('message', ({ origin: from, source, data }: MessageEvent<unknown>) => {
+  function hear({ origin: from, source, data }: MessageEvent<unknown>): void {
     if (from !== origin || !frame || source !== frame.contentWindow) {
       return;
     }
@@ -51,7 +51,7 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
       isReady = true;
       events.ready();
     }
-  });
+  }
 
   return {
     isLoaded: () => frame !== null,
@@ -61,11 +61,13 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
       frame.title = words.frame(name);
       frame.src = `${origin}/c/${id}?lang=${locale}&theme=${theme}&in=${where}`;
       before.after(frame);
+      addEventListener('message', hear);
       patience = setTimeout(events.late, PATIENCE_MS);
     },
     focus() {
       if (frame?.contentWindow) {
-        frame.focus();
+        // Whoever wants to show it has already begun to scroll there.
+        frame.focus({ preventScroll: true });
         send(frame.contentWindow, 'opened', origin);
       }
     },
@@ -76,6 +78,8 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
     },
     drop() {
       clearTimeout(patience);
+      // A page can have a new place with every view, and each would stay in the memory.
+      removeEventListener('message', hear);
       frame?.remove();
       frame = null;
       isReady = false;

@@ -55,8 +55,9 @@ The chat can be a part of a page, such as a page for help. Put this element wher
 ```
 
 - It fills the width of its place, and is as high as the window. Your own CSS can change both, for example `website-assistant { height: 32rem }`.
-- It loads when the visitor comes near it. A page that has it shows no button in the corner.
+- It loads when the visitor comes near it. While the page shows it, there is no button in the corner. While it is hidden, such as in a closed tab, the button is there.
 - A page can add and remove it at any time.
+- Show one at a time. All of them have the same conversation.
 
 ## Your own buttons and forms
 
@@ -69,12 +70,14 @@ They work also when the page adds them later, and beside our own button. To have
 <!-- Opens it and asks this. -->
 <a href="/delivery" data-assistant-ask="How long is delivery?">Delivery</a>
 
-<!-- Opens it and asks what the visitor wrote in the first field. -->
+<!-- Opens it and asks what the visitor wrote in the first text field. -->
 <form action="/contact" data-assistant-ask>
   <input aria-label="Your question" placeholder="Ask the AI assistant" />
   <button>Ask</button>
 </form>
 ```
+
+When a script of yours stops the form with `preventDefault()`, nothing is asked. So your own checks go on working.
 
 Say near your own form that an AI answers. The chat says it too, but only when it is open.
 

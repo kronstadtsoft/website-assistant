@@ -7,7 +7,7 @@ import type { Settings } from './settings.ts';
 import { themeOfPage } from './theme.ts';
 
 export interface ChatWindow extends Pick<ChatArea, 'ask'> {
-  element: HTMLElement;
+  element: HTMLDialogElement;
   /** For whoever pressed a button. The focus goes into the chat. */
   open: () => void;
   /** Without the focus. */
@@ -48,8 +48,9 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
   }
 
   function reset(): void {
+    // Not only without its attribute: over the whole screen, it would still keep the visitor out of the page.
+    close();
     area.reset();
-    element.removeAttribute('open');
     closeButton.hidden = false;
   }
 

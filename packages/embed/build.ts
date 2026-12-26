@@ -1,5 +1,6 @@
 // Builds the script for the site and the chat page. The names of the assets hold a hash, so browsers can keep them for a year.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { must } from '@website-assistant/core/must';
@@ -23,9 +24,10 @@ const COMMON = {
   publicPath: '/assets/',
 } satisfies BuildOptions;
 
+const require = createRequire(import.meta.url);
 /** The font may be given to others only together with this. */
 const FONT_LICENCE = {
-  from: 'node_modules/@fontsource-variable/figtree/LICENSE',
+  from: require.resolve('@fontsource-variable/figtree/LICENSE'),
   to: 'figtree-licence.txt',
 };
 
@@ -67,7 +69,7 @@ export async function buildPreview(into: string): Promise<void> {
     metafile: true,
     define: { LOADER_CSS: JSON.stringify(await loaderCss()) },
   });
-  await cp(inPackage(FONT_LICENCE.from), path.join(into, 'assets', FONT_LICENCE.to));
+  await cp(FONT_LICENCE.from, path.join(into, 'assets', FONT_LICENCE.to));
   const files = Object.keys(metafile.outputs).map((file) => addressOf(file));
   const named = (name: string): string =>
     must(files.find((file) => file.slice(0, file.lastIndexOf('-')) === `/assets/${name}`));
@@ -115,7 +117,7 @@ async function buildChat(): Promise<number> {
     entryNames: '[name]-[hash]',
     metafile: true,
   });
-  await cp(inPackage(FONT_LICENCE.from), inPackage(`dist/assets/${FONT_LICENCE.to}`));
+  await cp(FONT_LICENCE.from, inPackage(`dist/assets/${FONT_LICENCE.to}`));
   const files = Object.entries(metafile.outputs).map(([file, { bytes }]) => ({ file, bytes }));
   const script = must(
     files.find(({ file }) => file.endsWith('.js')),

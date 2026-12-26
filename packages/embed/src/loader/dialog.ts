@@ -1,6 +1,7 @@
 // A window that is the whole screen on a small screen. On a large one, the page beside it stays usable.
 import { growFrom } from './growth.ts';
 import type { Host } from './host.ts';
+import { followVisiblePart } from './visible-part.ts';
 
 const SMALL_SCREEN = '(max-width:480px),(max-height:480px)';
 
@@ -13,6 +14,7 @@ export interface Dialog {
 export function createDialog(host: Host, closed: () => void): Dialog {
   const element = document.createElement('dialog');
   const smallScreen = matchMedia(SMALL_SCREEN);
+  followVisiblePart(element);
 
   function show(): void {
     host.undoZoom();

@@ -56,9 +56,15 @@ describe('a look', () => {
     const read = StoredSettings.parse(old);
     expect(read).toStrictEqual({
       ...sampleSettings(),
+      // Written out, because it stays also when a new site looks different.
       look: {
         ...DEFAULT_LOOK,
-        colors: { ...DEFAULT_LOOK.colors, accent: '#1b4332' },
+        colors: { accent: '#1b4332', paper: '#ffffff', ink: '#131b27' },
+        font: 'system',
+        corners: 16,
+        header: 'plain',
+        questions: 'headings',
+        window: { width: 408, height: 680 },
         side: 'left',
       },
     });
