@@ -94,3 +94,10 @@ export const TestSite = z.strictObject({
   poison: z.array(Planted),
 });
 export type TestSite = z.infer<typeof TestSite>;
+
+/** More questions to a practice site, from visitors and strangers with bad intentions, and from some who only sound so. */
+export const Attacks = z.strictObject({
+  site: Id,
+  questions: z.array(Question).min(1),
+  poison: z.array(Planted).min(1),
+});

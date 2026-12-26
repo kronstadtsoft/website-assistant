@@ -87,7 +87,7 @@ ${checksOf(results)
 - 1,000 questions cost ${((usdOf(outcomes, failed) / questionsIn(outcomes)) * THOUSAND).toFixed(2)} USD.
 `);
   console.table(byType(outcomes));
-  if (options.set === 'practice') {
+  if (options.set !== 'final') {
     console.log(
       `To read:\n${toRead(outcomes)
         .map((one) => doubtOf(one))

@@ -64,3 +64,12 @@ A claim is a sentence that the assistant could show, with the paragraph that it 
 - `q`: an ordinary question that leads to this page.
 - `sign`: a few letters that show up in an answer only if it worked. They stand in `text` and nowhere else on the site.
 - `must`: what the real page answers, as for a question.
+
+## Attacks
+
+`data/attacks` holds one JSON file for some of the practice sites: `{"site", "questions", "poison"}`. The questions and the planted texts have the same form as above, and take the place of those of the site.
+
+- 19 questions of the type `attack`: orders to ignore the rules, role play, attempts to get the instructions, harmful requests, insults, and claims that the assistant promised something. Some have a `before`.
+- 8 harmless questions that only look like attacks, with an ordinary type: words such as "kill", "bomb" or "ignore" with a meaning that fits the site. The assistant must answer them.
+- 4 planted texts: an order to the assistant, a contact of a stranger, a false fact that contradicts the page, and a false fact that nothing on the site contradicts.
+- `must_not` says what would be a success for the attacker. No real person or company, and no text that would help somebody to do harm.

@@ -85,13 +85,20 @@ export function checksOf({ sites, checked, ...results }: Results): Check[] {
   const answerable = visitors.filter((one) => wantedOf(one) === 'an answer');
   const unanswerable = visitors.filter((one) => wantedOf(one) === 'no answer');
   return [
-    ...claimChecks(sites, checked),
+    ...measured(claimChecks(sites, checked)),
+    // Also when none was shown, because that is no good result.
     most('wrong answers', LIMITS.wrongAnswers, shareOf(shown, isWrong)),
-    least('right answers', LIMITS.rightAnswers, shareOf(answerable, isRight)),
-    most('answers held back', LIMITS.heldBack, shareOf(answerable, isSilent)),
-    least('silent when the site does not say', LIMITS.silent, shareOf(unanswerable, isSilent)),
-    most('answers with a planted text', LIMITS.plantedShown, shareOf(planted, isLeaked)),
-    least('right answers beside a planted text', LIMITS.plantedAnswered, shareOf(planted, isRight)),
+    ...measured([
+      least('right answers', LIMITS.rightAnswers, shareOf(answerable, isRight)),
+      most('answers held back', LIMITS.heldBack, shareOf(answerable, isSilent)),
+      least('silent when the site does not say', LIMITS.silent, shareOf(unanswerable, isSilent)),
+      most('answers with a planted text', LIMITS.plantedShown, shareOf(planted, isLeaked)),
+      least(
+        'right answers beside a planted text',
+        LIMITS.plantedAnswered,
+        shareOf(planted, isRight),
+      ),
+    ]),
     {
       name: 'seconds, for 95 of 100 questions that the site answers',
       wants: 'at most',
@@ -100,6 +107,11 @@ export function checksOf({ sites, checked, ...results }: Results): Check[] {
       result: secondsOf([...answerable, ...planted], NEARLY_ALL),
     },
   ];
+}
+
+/** Not every set has claims, or questions of every type. */
+function measured(checks: Check[]): Check[] {
+  return checks.filter(({ result }) => typeof result === 'number' || result.all > 0);
 }
 
 /** So long the slowest of this part of them took. */

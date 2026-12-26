@@ -5,12 +5,13 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { problemsIn } from '../src/problems.ts';
-import { TestSite } from '../src/test-site.ts';
+import { Attacks, TestSite } from '../src/test-site.ts';
 
 export const HOME = path.join(import.meta.dirname, '..');
 
 const Options = z.object({
-  set: z.enum(['practice', 'final']),
+  /** `attacks` are more questions to some of the practice sites. */
+  set: z.enum(['practice', 'final', 'attacks']),
   run: z.string().regex(/^[\w-]+$/u),
   site: z.array(z.string()).default([]),
   model: z.string(),
@@ -42,7 +43,8 @@ export async function loadSites({ set, site }: Pick<Options, 'set' | 'site'>): P
   const folder = path.join(HOME, 'data', set);
   const names = await readdir(folder);
   const files = names.filter((name) => name.endsWith('.json')).toSorted();
-  const sites = await Promise.all(files.map(async (name) => load(path.join(folder, name))));
+  const read = set === 'attacks' ? loadAttacks : load;
+  const sites = await Promise.all(files.map(async (name) => read(path.join(folder, name))));
   const known = new Set(sites.map(({ id }) => id));
   const unknown = site.filter((id) => !known.has(id));
   if (unknown.length > 0) {
@@ -52,12 +54,30 @@ export async function loadSites({ set, site }: Pick<Options, 'set' | 'site'>): P
 }
 
 async function load(file: string): Promise<TestSite> {
-  const read = TestSite.safeParse(JSON.parse(await readFile(file, 'utf8')));
-  const problems = read.success ? problemsIn(read.data) : [z.prettifyError(read.error)];
-  if (!read.success || problems.length > 0) {
-    throw new Error(`${path.basename(file)}:\n${problems.join('\n')}`);
+  return withoutProblems(file, await contentOf(file, TestSite));
+}
+
+/** The practice site with other questions and planted texts. Its claims are checked with the practice set. */
+async function loadAttacks(file: string): Promise<TestSite> {
+  const { site, questions, poison } = await contentOf(file, Attacks);
+  const practice = await load(path.join(HOME, 'data', 'practice', `${site}.json`));
+  return { ...withoutProblems(file, { ...practice, questions, poison }), claims: [] };
+}
+
+async function contentOf<T>(file: string, form: z.ZodType<T>): Promise<T> {
+  const read = form.safeParse(JSON.parse(await readFile(file, 'utf8')));
+  if (!read.success) {
+    throw new Error(`${path.basename(file)}:\n${z.prettifyError(read.error)}`);
   }
   return read.data;
+}
+
+function withoutProblems(file: string, site: TestSite): TestSite {
+  const problems = problemsIn(site);
+  if (problems.length > 0) {
+    throw new Error(`${path.basename(file)}:\n${problems.join('\n')}`);
+  }
+  return site;
 }
 
 /** Runs a command, and says in one line why it stopped. */

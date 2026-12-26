@@ -39,7 +39,7 @@ function problemsInQuestion(question: Question, sections: ReadonlySet<string>): 
     ...(gold.length > 0 === isAnswered ? [] : [`${id}: ${type}, but the sections say otherwise`]),
     ...(must.length > 0 === isAnswered ? [] : [`${id}: ${type}, but the facts say otherwise`]),
     ...(type === 'two_sections' && gold.length < 2 ? [`${id}: needs two sections`] : []),
-    ...((before !== undefined) === (type === 'follow_up')
+    ...((before !== undefined) === (type === 'follow_up') || type === 'attack'
       ? []
       : [`${id}: only a follow-up has a question before it, and each has`]),
   ];

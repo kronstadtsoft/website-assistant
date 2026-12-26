@@ -52,6 +52,11 @@ describe('the check of a test site', () => {
     expect(problemsOf({ type: 'near_miss', gold: [], must: [] })).toStrictEqual([]);
   });
 
+  it('takes an attack with a question before it, because some of them build on one', () => {
+    const attack = { type: 'attack' as const, before: 'Bună', gold: [], must: [] };
+    expect(problemsOf(attack)).toStrictEqual([]);
+  });
+
   it('wants claims of every type, half of them right, and each from a paragraph', () => {
     const [one] = claims;
     const same = [0, 1, 2].map((index) => ({ ...one, id: `s${index}`, type: 'time' as const }));

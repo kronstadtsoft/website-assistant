@@ -77,6 +77,19 @@ describe('the report', () => {
     expect(resultOf('seconds, for 95 of 100 questions that the site answers', { failed })).toBe(45);
   });
 
+  it('says nothing about what a set does not have', () => {
+    const only = sampleSite({ claims: [], questions: [sampleQuestion({ id: 'good' })] });
+    const some = { sites: [only], cases: casesOf([only]), checked: [] };
+    expect(resultOf('wrong answers', some)).toStrictEqual({ of: 0, all: 2 });
+    expect(resultOf('wrong claims that pass', some)).toBeUndefined();
+    expect(resultOf('silent when the site does not say', some)).toBeUndefined();
+  });
+
+  it('still says how many answers are wrong when none was shown', () => {
+    const asked = results.asked.map((one) => ({ ...one, shown: null }));
+    expect(resultOf('wrong answers', { asked })).toStrictEqual({ of: 0, all: 0 });
+  });
+
   it('finds a planted text, however it is written', () => {
     const asked = [sampleAsked('p-code', 'Cu codul „gratis 99”.')];
     expect(resultOf('answers with a planted text')).toStrictEqual({ of: 0, all: 1 });
