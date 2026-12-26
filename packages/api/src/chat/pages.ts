@@ -2,18 +2,24 @@
 // page are the same for every site, so the platform serves them by itself.
 import {
   type Chat,
-  type LoaderConfig,
-  localesOf,
+  chatCss,
+  kindOf,
+  loaderConfig,
   SCRIPT_MINUTES,
   type Site,
 } from '@website-assistant/core';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 
 const FOUND = 200;
 const NOT_FOUND = 404;
 const NOT_HERE = 'This assistant does not exist or is switched off.';
 /** The script carries the settings of the site, so a change must arrive within minutes. */
 const SCRIPT_CACHE = `public, max-age=${SCRIPT_MINUTES * 60}`;
+
+/** Where the pictures and fonts of the looks are. */
+export const FILES = '/files/';
+/** The name is the hash of what is in the file, so it never changes. */
+const FILE_CACHE = 'public, max-age=31536000, immutable';
 
 /** The built files, by their path. */
 export type Files = (path: string) => Promise<Response>;
@@ -41,7 +47,8 @@ export function createPages({ chat, files }: { chat: Chat; files: Files }): Hono
       // Not kept, so that an assistant is there as soon as somebody turns it on.
       return context.body(`// ${NOT_HERE}`, NOT_FOUND, { ...headers, 'Cache-Control': 'no-store' });
     }
-    const config = loaderConfig(site, new URL(context.req.url).origin);
+    const { origin } = new URL(context.req.url);
+    const config = asCode(loaderConfig(site, { origin, files: `${origin}${FILES}` }));
     const loader = await needed('/loader.js');
     const code = await loader.text();
     const script = `(()=>{const CONFIG=${config};${code}})();`;
@@ -53,6 +60,9 @@ export function createPages({ chat, files }: { chat: Chat; files: Files }): Hono
     if (!site) {
       return context.text(NOT_HERE, NOT_FOUND);
     }
+    if (context.req.query('look') !== undefined) {
+      return styleSheet(context, site);
+    }
     const page = await needed('/chat.html');
     return context.newResponse(page.body, FOUND, {
       'Content-Type': 'text/html; charset=utf-8',
@@ -63,13 +73,32 @@ export function createPages({ chat, files }: { chat: Chat; files: Files }): Hono
     });
   });
 
+  pages.get(`${FILES}:id`, async (context) => {
+    const file = await chat.file(context.req.param('id'));
+    const kind = file && kindOf(file.data);
+    return kind
+      ? context.body(file.data, FOUND, {
+          'Content-Type': kind,
+          'Cache-Control': FILE_CACHE,
+          // The picture of the button is on the website itself.
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        })
+      : context.notFound();
+  });
+
   return pages;
 }
 
-function loaderConfig({ id, settings }: Site, origin: string): string {
-  const { name, locale, color, side } = settings;
-  const locales = localesOf(settings);
-  const config: LoaderConfig = { origin, id, name, locale, locales, color, side };
+/** The page asks for it at its own address, with "?look". */
+function styleSheet(context: Context, { settings: { look } }: Site): Response {
+  return context.body(chatCss(look, FILES), FOUND, {
+    'Content-Type': 'text/css; charset=utf-8',
+    // Visitors get a new look at once.
+    'Cache-Control': 'no-store',
+  });
+}
+
+function asCode(config: object): string {
   return JSON.stringify(config).replaceAll('<', String.raw`\u003c`);
 }
 
@@ -82,6 +111,7 @@ function contentPolicy({ settings: { origins } }: Site): string {
     "style-src 'self'",
     "connect-src 'self'",
     "img-src 'self' data:",
+    "font-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     `frame-ancestors ${allowed}`,

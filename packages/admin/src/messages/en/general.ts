@@ -13,6 +13,7 @@ export const general: Messages['general'] = {
   alerts: 'Alerts',
   history: 'History',
   backups: 'Backups',
+  look: 'Look',
   settings: 'Settings',
   ai: 'AI providers',
   loading: 'Loading…',

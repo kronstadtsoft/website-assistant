@@ -94,6 +94,11 @@ const pages = [
   }),
   createRoute({
     getParentRoute: () => panel,
+    path: '/sites/$site/look',
+    component: lazy(async () => import('./look/look-page.tsx'), 'LookPage'),
+  }),
+  createRoute({
+    getParentRoute: () => panel,
     path: '/new',
     component: lazy(async () => import('./new-site/new-site-page.tsx'), 'NewSitePage'),
   }),

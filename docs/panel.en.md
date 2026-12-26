@@ -22,7 +22,8 @@ An administrator or an owner creates it.
 4. **Settings → Contacts:** add the phone number, e-mail address or contact page. Visitors see them when there is no answer.
 5. **Settings → Limits:** choose how much may be spent in a day and in a month.
 6. **Texts → Try a question:** ask what you are asked most often, and see what it says.
-7. **Settings → On the site:** copy the code and give it to whoever looks after the site. It is added only once.
+7. **Look:** choose your colour and add your logo. [Everything you can change](look.en.md)
+8. **Settings → On the site:** copy the code and give it to whoever looks after the site. It is added only once.
 
 The page **Home** always says what is still missing.
 
@@ -68,15 +69,15 @@ The assistant reads the pages by itself, every day or every week. After an impor
 
 ## Who may do what
 
-|                                            | Viewer | Editor | Administrator | Owner |
-| ------------------------------------------ | ------ | ------ | ------------- | ----- |
-| see texts and conversations                | yes    | yes    | yes           | yes   |
-| write and publish texts, choose the pages  | no     | yes    | yes           | yes   |
-| delete conversations                       | no     | yes    | yes           | yes   |
-| download conversations                     | no     | no     | yes           | yes   |
-| settings, AI keys, people, history         | no     | no     | yes           | yes   |
-| backups, other owners                      | no     | no     | no            | yes   |
-| delete an assistant                        | no     | no     | no            | yes   |
+|                                           | Viewer | Editor | Administrator | Owner |
+| ----------------------------------------- | ------ | ------ | ------------- | ----- |
+| see texts and conversations               | yes    | yes    | yes           | yes   |
+| write and publish texts, choose the pages | no     | yes    | yes           | yes   |
+| delete conversations                      | no     | yes    | yes           | yes   |
+| download conversations                    | no     | no     | yes           | yes   |
+| settings, look, AI keys, people, history  | no     | no     | yes           | yes   |
+| backups, other owners                     | no     | no     | no            | yes   |
+| delete an assistant                       | no     | no     | no            | yes   |
 
 **Have at least two owners.** When a colleague leaves, take their access away under **People**. It ends at once.
 

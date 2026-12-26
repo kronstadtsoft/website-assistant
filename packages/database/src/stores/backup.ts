@@ -39,7 +39,7 @@ export function createBackupStore(db: Sql, workspace: string): BackupStore {
       const table = tableAt(index);
       const rows = await all(db, rowsAfter(workspace, table, place?.key ?? []));
       const values = rows.map((row): Values => valuesOf(row, table));
-      const last = values.length === ROWS ? values.at(-1) : undefined;
+      const last = values.length === rowsOf(table) ? values.at(-1) : undefined;
       const following = TABLES[index + 1];
       const next = last
         ? { table: table.name, key: table.key.map((column) => last[column]) }
@@ -118,7 +118,11 @@ function rowsAfter(workspace: string, table: Table, key: (string | number)[]): S
   const keys = raw(table.key.join(', '));
   const after = key.length === 0 ? sql`` : sql`and (${keys}) > (${list(key)})`;
   return sql`select ${columns} from ${raw(table.name)} where workspace = ${workspace} ${after}
-    order by ${keys} limit ${ROWS}`;
+    order by ${keys} limit ${rowsOf(table)}`;
+}
+
+function rowsOf({ rows = ROWS }: Table): number {
+  return rows;
 }
 
 function valuesOf(row: Row, { text, number }: Table): Values {

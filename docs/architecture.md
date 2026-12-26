@@ -164,7 +164,7 @@ The model has no tools and no access to data. **The checks lower the number of w
 
 ## Backup and restore
 
-- A backup is made every night, or when an owner asks. It holds settings, texts with all versions, people, the audit log, spending and conversations. It holds **no** passkeys, sessions, links, AI keys or keys of visitors.
+- A backup is made every night, or when an owner asks. It holds settings, the pictures and fonts of the looks, texts with all versions, people, the audit log, spending and conversations. It holds **no** passkeys, sessions, links, AI keys or keys of visitors.
 - **One job at a time:** a backup or a restore. A run of the timer works on it for about a minute, and has it for five. If it is interrupted, a later run takes the job over, and the first one can no longer write.
 - It is written in encrypted pieces, and the list of pieces last. A backup without that list is not shown. When a new one is complete, those older than 30 days are deleted. So there is always one, also when the newer ones fail.
 - **A deleted conversation stays deleted.** First its name goes into a separate bucket, and then it leaves the database in one step. If the name cannot be written, nothing is deleted and whoever asked is told. A restore leaves out every name in that bucket.
@@ -190,6 +190,10 @@ The model has no tools and no access to data. **The checks lower the number of w
 - The chat keeps its key for one browser tab and one site around it. No cookies. If the browser blocks storage, the chat works but does not survive a new page.
 - Browsers enforce the list of allowed addresses. Scripts that call the chat directly meet the rate limits and the caps.
 - The button and the window hang beside the `body` of the page. They stay when a site replaces its body, and effects of the page do not move them.
+- **The look** is data in the settings of the site, with a default for every field, and says nothing about the site itself. That is why it can be copied, downloaded, and written by hand. `core/src/look` makes the style sheets from it: one for the chat page, one inside the script for the button. From three colours it makes all the others, light and dark, and each pair of text and background reaches 4.5 to 1.
+- **Three layers of CSS:** our rules, the values of the look, and the owner's own rules, which are in no layer and so win. The AI notice is the exception: its rules are `!important` in the first layer, which has no name, so nobody can add to it and nothing later is stronger.
+- **Pictures and fonts of a look** are in the database, each under the hash of what is in it, so they are part of every backup and of each old version of the settings. The panel draws a picture again before it uploads it, and the server takes only PNG and WOFF2. What no saved look uses is deleted after a day.
+- **The preview in the panel** is the real button and the real chat, with invented answers, in a page of the panel that no other site can show.
 - WCAG 2.2 AA, Romanian and English. A language is one file of messages for each package, and the compiler reports a missing text.
 
 ## Privacy and EU rules

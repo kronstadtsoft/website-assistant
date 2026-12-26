@@ -17,6 +17,7 @@ import { type AiDesk, createAiDesk } from './ai-desk.ts';
 import { type AlertDesk, createAlertDesk } from './alert-desk.ts';
 import { type BackupDesk, createBackupDesk } from './backup-desk.ts';
 import { type ConversationDesk, createConversationDesk } from './conversation-desk.ts';
+import { createLookDesk, type LookDesk } from './look-desk.ts';
 import { createPeopleDesk, type PeopleDesk } from './people-desk.ts';
 import { createSiteDesk, type SiteDesk } from './site-desk.ts';
 import { createTextDesk, type TextDesk } from './text-desk.ts';
@@ -46,6 +47,7 @@ export interface AtWork {
 export interface Staff {
   person: Person;
   sites: SiteDesk;
+  looks: LookDesk;
   texts: TextDesk;
   website: WebsiteDesk;
   conversations: ConversationDesk;
@@ -74,6 +76,7 @@ export function createStaff({ database, ...deps }: StaffDeps, person: Person): S
   return {
     person,
     sites: createSiteDesk({ ...database, ...deps }, work),
+    looks: createLookDesk(database.lookFiles, work),
     texts: createTextDesk({ ...deps, database }, work),
     website: createWebsiteDesk({ websites: database.websites, clock: deps.clock }, work),
     conversations: createConversationDesk({ ...database, ...deps }, work),

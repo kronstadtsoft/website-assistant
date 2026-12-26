@@ -3,6 +3,7 @@
 import type { DecisionRecord } from '../src/chat/turn.ts';
 import type { Draft } from '../src/knowledge/draft.ts';
 import type { PublishedText } from '../src/knowledge/text-store.ts';
+import { Look } from '../src/look/look.ts';
 import type { SiteSettings } from '../src/site/settings.ts';
 import type { WebsiteSettings } from '../src/website/settings.ts';
 import { ADDRESS } from './website.ts';
@@ -15,8 +16,7 @@ export function sampleSettings(more: Partial<SiteSettings> = {}): SiteSettings {
     origins: ['https://example.test'],
     contacts: [{ label: 'Telefon', href: 'tel:+40700000011' }],
     privacyUrl: null,
-    color: '#1f4fd8',
-    side: 'right',
+    look: Look.parse({ colors: { accent: '#1f4fd8' } }),
     retentionDays: 30,
     models: { writer: 'demo', judge: 'demo' },
     caps: { month: 5, day: 1, warnAt: 80 },
@@ -25,6 +25,8 @@ export function sampleSettings(more: Partial<SiteSettings> = {}): SiteSettings {
         scope: 'Întrebări despre magazin.',
         suggestions: ['Care e programul?'],
         fallback: 'Nu am găsit răspunsul. Ne poți contacta direct.',
+        button: null,
+        field: null,
       },
     },
     ...more,

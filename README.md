@@ -3,6 +3,7 @@
 An AI assistant for any website. It answers visitors only from the pages of the site and from texts that its staff wrote, shows the source, and offers the site's contacts when it has no answer.
 
 - **The chat works on any website** with one line of code, on phones and computers, in Romanian and English. It is the same product for everybody: what differs is set in its panel.
+- **It looks like your site:** colours, fonts, logo, shape, button and your own CSS, with a live preview. A look can be copied to other sites. [What you can change](docs/look.en.md)
 - **Reads the website by itself,** every day or every week, and opens pages that are almost empty without JavaScript in a browser. The team can add its own texts.
 - **Models of Claude, OpenAI or Mistral,** with your own key. You see what it costs, set limits for a day and a month, and get a warning at the share of the monthly limit that you choose.
 - **A panel for the team** with four roles: texts, conversations, spending, alerts, history and backups. Nobody needs to write code.
@@ -41,6 +42,7 @@ The same command upgrades later. [docs/operating.md](docs/operating.md) has ever
 ## Read next
 
 - Guide to the panel, for staff: [Romanian](docs/panel.ro.md), [English](docs/panel.en.md)
+- The look of the assistant: [Romanian](docs/look.ro.md), [English](docs/look.en.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md): where things are, and the rules of the code
 - [docs/architecture.md](docs/architecture.md): how it works and why
 - [SECURITY.md](SECURITY.md): how to report a fault, and what is known

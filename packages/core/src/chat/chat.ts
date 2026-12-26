@@ -1,5 +1,7 @@
 // What a visitor can do: open a conversation, ask, read it again, rate an answer, delete everything.
 import type { Deletions } from '../backup/deletions.ts';
+import { FileId } from '../look/look.ts';
+import type { LookFile, LookFileStore } from '../look/look-files.ts';
 import { hashOf } from '../shared/secrets.ts';
 import type { Locale } from '../shared/values.ts';
 import { localeFor, SiteId } from '../site/settings.ts';
@@ -16,6 +18,7 @@ type Opened =
 
 export interface ChatDeps extends AskDeps {
   sites: Pick<SiteStore, 'current'>;
+  lookFiles: Pick<LookFileStore, 'get'>;
   deletions: Pick<Deletions, 'noteChat'>;
   /** Keeps a trace. It must not slow down or break the answer. */
   trace: (trace: Trace) => void;
@@ -30,6 +33,8 @@ export interface Caller {
 export interface Chat {
   /** Null when there is no such site, or when it is switched off. */
   site: (id: string) => Promise<Site | null>;
+  /** A picture or a font of a look. */
+  file: (id: string) => Promise<LookFile | null>;
   open: (siteId: string, wanted: string | null, network: string) => Promise<Opened>;
   /** Null when there is no such chat any more. */
   history: (caller: Caller) => Promise<{ locale: Locale; turns: TurnView[] } | null>;
@@ -39,7 +44,7 @@ export interface Chat {
 }
 
 export function createChat(deps: ChatDeps): Chat {
-  const { chats, sites, limiter, clock, ids } = deps;
+  const { chats, sites, lookFiles, limiter, clock, ids } = deps;
 
   async function siteOf(id: string): Promise<Site | null> {
     return SiteId.safeParse(id).success ? sites.current(id) : null;
@@ -47,6 +52,7 @@ export function createChat(deps: ChatDeps): Chat {
 
   return {
     site: siteOf,
+    file: async (id) => (FileId.safeParse(id).success ? lookFiles.get(id) : null),
 
     async open(siteId, wanted, network) {
       if (!(await limiter.allow('opening', await hashOf(`${siteId} ${network}`)))) {

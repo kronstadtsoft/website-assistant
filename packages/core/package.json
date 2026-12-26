@@ -19,7 +19,9 @@
     "./must": "./src/shared/must.ts",
     "./caps": "./src/money/caps.ts",
     "./alert-text": "./src/alerts/alert-text.ts",
-    "./count": "./src/shared/count.ts"
+    "./count": "./src/shared/count.ts",
+    "./public-site": "./src/chat/public-site.ts",
+    "./look/*": "./src/look/*.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.test.json",

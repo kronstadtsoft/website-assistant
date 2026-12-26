@@ -8,20 +8,20 @@ export function Intro({ view }: { view: View }): JSX.Element {
   const { site, language, state } = view;
   const { words, texts } = language;
   return (
-    <section class="intro">
-      <p>
-        <strong>{words.notice}</strong> {texts.scope}
+    <>
+      <p class="scope">
+        <strong class="notice">{words.notice}</strong> {texts.scope}
       </p>
       {state.turns.length === 0 && (
-        <>
+        <section class="intro">
           {texts.suggestions.length > 0 && <Suggestions view={view} />}
           {state.canRemove.previous && <RemovePrevious view={view} />}
           <p class="small">
             {words.kept(site.retentionDays)} <PrivacyLink view={view} />
           </p>
-        </>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 
@@ -33,7 +33,7 @@ function Suggestions({ view: { language, conversation } }: { view: View }): JSX.
       <ul>
         {texts.suggestions.map((question) => (
           <li key={question}>
-            <button type="button" onClick={() => conversation.ask(question)}>
+            <button type="button" class="suggestion" onClick={() => conversation.ask(question)}>
               {question}
             </button>
           </li>

@@ -52,6 +52,16 @@ test('the pages of a site', async ({ place, personAt }) => {
   await expectGoodPage(owner, 'settings');
 });
 
+test('the look of a site', async ({ place, personAt }) => {
+  await place.makeSite('with texts');
+  const owner = await personAt(await place.ownerLink('Ana'));
+  await join(owner);
+  await goTo(owner, words.general.look);
+  await owner.getByLabel(words.look.ownDark).check();
+  await owner.getByText(words.look.dark, { exact: true }).waitFor();
+  await expectGoodPage(owner, 'look');
+});
+
 test('the pages of the installation', async ({ place, personAt }) => {
   await place.makeSite('with texts');
   const owner = await personAt(await place.ownerLink('Ana'));

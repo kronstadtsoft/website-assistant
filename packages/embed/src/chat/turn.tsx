@@ -14,7 +14,7 @@ export interface TurnProps {
 export function Turn({ view, turn }: TurnProps): JSX.Element {
   return (
     <article class="turn" id={turn.id}>
-      <h2>{turn.question}</h2>
+      <h2 class="question">{turn.question}</h2>
       {turn.answer ? (
         <Answer view={view} turn={turn} answer={turn.answer} />
       ) : (

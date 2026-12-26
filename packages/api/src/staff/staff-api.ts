@@ -1,23 +1,17 @@
 // The requests of the panel. The identity decides who asks, and the core what they may do.
 import type { Chore, Person, Staff } from '@website-assistant/core';
 import { Hono, type MiddlewareHandler } from 'hono';
+import { except } from 'hono/combine';
 import { secureHeaders } from 'hono/secure-headers';
 import { answerErrors } from '../shared/errors.ts';
 import { changesOnlyFrom, neverStored, noLargerThan } from '../shared/guards.ts';
 import { refuse } from '../shared/refusals.ts';
-import { aiRoutes } from './ai.ts';
-import { alertRoutes } from './alerts.ts';
-import { auditRoutes } from './audit.ts';
-import { backupRoutes } from './backups.ts';
-import { conversationRoutes, traceRoutes, turnRoutes } from './conversations.ts';
-import { type Identity, isFor, type Requester, sessionOf } from './identity.ts';
-import { peopleRoutes } from './people.ts';
-import { siteRoutes } from './sites.ts';
-import type { StaffContext } from './staff-context.ts';
-import { siteTextRoutes, textRoutes } from './texts.ts';
-import { pageRoutes, websiteRoutes } from './website.ts';
+import { type Identity, sessionOf } from './identity.ts';
+import { type PanelContext, work } from './work.ts';
 
 const MAX_BODY = 262_144;
+/** A look can bring two fonts and three pictures. */
+const MAX_LOOK_BODY = 1_572_864;
 const OK = 200;
 const LATE = 503;
 /** Nobody has this account. It asks for the health check, and can only read. */
@@ -38,42 +32,9 @@ export interface StaffApiDeps {
   failed: (error: Error) => void;
 }
 
-/** What every request of the panel knows, also when nobody is signed in. */
-interface PanelContext {
-  Variables: Pick<StaffApiDeps, 'staffFor' | 'chatOrigin'> & { requester: Requester };
-}
-
-const onlySignedIn: MiddlewareHandler<PanelContext & StaffContext> = async (context, next) => {
-  const { requester, staffFor } = context.var;
-  if (!requester.person || !isFor(context.req.raw, requester.person)) {
-    return refuse(context, 'sign in');
-  }
-  context.set('staff', staffFor(requester.person));
-  return next();
-};
-
 const session = new Hono<PanelContext>().get('/', (context) =>
   context.json(sessionOf(context.var.requester)),
 );
-const installation = new Hono<PanelContext>().get('/', (context) =>
-  context.json({ chatOrigin: context.var.chatOrigin }),
-);
-const work = new Hono<PanelContext & StaffContext>()
-  .use(onlySignedIn)
-  .route('/sites', siteRoutes)
-  .route('/sites', siteTextRoutes)
-  .route('/sites', turnRoutes)
-  .route('/sites', websiteRoutes)
-  .route('/texts', textRoutes)
-  .route('/pages', pageRoutes)
-  .route('/conversations', conversationRoutes)
-  .route('/traces', traceRoutes)
-  .route('/people', peopleRoutes)
-  .route('/audit', auditRoutes)
-  .route('/backups', backupRoutes)
-  .route('/ai', aiRoutes)
-  .route('/alerts', alertRoutes)
-  .route('/installation', installation);
 /** Everybody may ask who they are, so that comes first. */
 const all = new Hono<PanelContext>().route('/session', session).route('/', work);
 /** What the client of the panel is made from. */
@@ -87,8 +48,9 @@ function onlyIfMayTry(mayTry: StaffApiDeps['mayTry']): MiddlewareHandler {
 export function createStaffApi(deps: StaffApiDeps): Hono {
   const { identity, staffFor, lateChores, origin, chatOrigin, mayTry, failed } = deps;
   const api = new Hono<PanelContext>();
+  api.use('/looks/*', noLargerThan(MAX_LOOK_BODY));
   api.use(
-    noLargerThan(MAX_BODY),
+    except('/api/looks/*', noLargerThan(MAX_BODY)),
     changesOnlyFrom(() => origin),
   );
   // First, so that nobody who tried too often has to stay signed in.

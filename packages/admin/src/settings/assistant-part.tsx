@@ -1,4 +1,6 @@
 import { LOCALES, type Locale, localesOf, MAX_SETTINGS } from '@website-assistant/core/values';
+import { MESSAGES as CHAT_MESSAGES } from '@website-assistant/embed/messages';
+import { WINDOW_MESSAGES } from '@website-assistant/embed/messages/window';
 import type { ReactNode } from 'react';
 import { MESSAGES, words } from '../messages/messages.ts';
 import { Field } from '../parts/field.tsx';
@@ -64,7 +66,7 @@ function Texts({
   texts: TextsForm;
   onChange: (texts: TextsForm) => void;
 }): ReactNode {
-  const { scope, suggestions, fallback } = texts;
+  const { scope, suggestions, fallback, button, field } = texts;
   return (
     <fieldset className="group">
       <legend>{MESSAGES[locale].language}</legend>
@@ -89,6 +91,22 @@ function Texts({
         value={fallback}
         wrong={tooLong(fallback, MAX_SETTINGS.fallback)}
         onChange={(next) => onChange({ ...texts, fallback: next })}
+      />
+      <Field
+        label={words.settings.button}
+        value={button}
+        placeholder={WINDOW_MESSAGES[locale].open}
+        wrong={tooLong(button, MAX_SETTINGS.button)}
+        onChange={(next) => onChange({ ...texts, button: next })}
+        optional
+      />
+      <Field
+        label={words.settings.field}
+        value={field}
+        placeholder={CHAT_MESSAGES[locale].question}
+        wrong={tooLong(field, MAX_SETTINGS.field)}
+        onChange={(next) => onChange({ ...texts, field: next })}
+        optional
       />
     </fieldset>
   );

@@ -19,7 +19,7 @@ describe('the settings of a site', () => {
     ['contacts.0.href', { contacts: [{ label: 'Site', href: 'http://example.test' }] }],
     ['contacts.0.label', { contacts: [{ label: '', href: 'tel:112' }] }],
     ['privacyUrl', { privacyUrl: SCRIPT }],
-    ['color', { color: 'red;}' }],
+    ['look.colors.accent', { look: { colors: { accent: 'red;}' } } }],
     ['retentionDays', { retentionDays: 0 }],
     ['retentionDays', { retentionDays: 366 }],
     ['caps.month', { caps: { month: -1, day: 1, warnAt: 80 } }],

@@ -1,3 +1,4 @@
+import type { PublicSite } from '@website-assistant/core';
 import { localesOf } from '@website-assistant/core/values';
 import type { JSX } from 'preact';
 import { MESSAGES } from '../messages/messages.ts';
@@ -11,8 +12,9 @@ export function Header({ view }: { view: View }): JSX.Element {
   const { site, language, state, conversation } = view;
   const { words } = language;
   return (
-    <header>
-      <h1>
+    <header class="header">
+      <Logo look={site.look} />
+      <h1 class="title">
         {site.name}
         <span>{words.assistant}</span>
       </h1>
@@ -27,7 +29,7 @@ export function Header({ view }: { view: View }): JSX.Element {
       >
         <button
           type="button"
-          class="round"
+          class="tool"
           aria-label={words.menu}
           title={words.menu}
           aria-expanded={state.isMenuOpen}
@@ -40,7 +42,7 @@ export function Header({ view }: { view: View }): JSX.Element {
       {isFramed && (
         <button
           type="button"
-          class="round"
+          class="tool"
           aria-label={words.close}
           title={words.close}
           onClick={() => tellHostPage('close')}
@@ -49,6 +51,21 @@ export function Header({ view }: { view: View }): JSX.Element {
         </button>
       )}
     </header>
+  );
+}
+
+/** The name of the site stands beside it, so for a screen reader it says nothing new. */
+function Logo({ look: { logo, logoDark } }: Pick<PublicSite, 'look'>): JSX.Element | null {
+  if (logo === null) {
+    return null;
+  }
+  return logoDark === null ? (
+    <img class="logo" src={logo} alt="" />
+  ) : (
+    <>
+      <img class="logo light" src={logo} alt="" />
+      <img class="logo dark" src={logoDark} alt="" />
+    </>
   );
 }
 

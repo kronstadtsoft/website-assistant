@@ -4,6 +4,7 @@ import { alerts } from './alerts.ts';
 import { backups } from './backups.ts';
 import { conversations } from './conversations.ts';
 import { general } from './general.ts';
+import { look } from './look.ts';
 import { overview } from './overview.ts';
 import { history, people } from './people.ts';
 import { refused } from './refused.ts';
@@ -29,6 +30,7 @@ export const ro = {
   overview,
   usage,
   website,
+  look,
   settings,
   newSite,
   ai,
