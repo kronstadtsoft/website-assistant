@@ -86,6 +86,20 @@ test('moves nothing for a visitor who asked their device for calm', async ({ pag
   await expect(page.locator('html')).not.toHaveAttribute('data-moved');
 });
 
+test('has an edge for a visitor with the high contrast of Windows', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(isMobile || browserName === 'webkit', 'there is no such setting');
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  const chat = chatOn(page);
+  await expect(chat.button).toHaveCSS('border-top-width', '1px');
+  await chat.open();
+  await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '1px');
+});
+
 test('tells programs which answers a model wrote', async ({ page }) => {
   const chat = chatOn(page);
   const answer = chat.last.locator('[itemtype="https://schema.org/Answer"]');

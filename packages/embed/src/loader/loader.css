@@ -244,6 +244,14 @@
     }
   }
 
+  /* These colours are the visitor's own, and leave out every shadow. */
+  @media (forced-colors: active) {
+    .button,
+    .window:not(.full),
+    .place {
+      border: 1px solid;
+    }
+  }
   @media print {
     .button,
     .window,
