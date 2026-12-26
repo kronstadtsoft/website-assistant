@@ -1,5 +1,5 @@
 // Lets two other models grade the answers of a run. Both see every answer, and look again where they differ:
-//   pnpm grade --set practice --run new-prompt --grader one='codex exec -' --grader two='agy -p'
+//   pnpm grade --set practice --run new-prompt --grader one='codex exec -' --grader two='agy -p "$(cat)"'
 import { allDone } from '@website-assistant/core';
 import { must } from '@website-assistant/core/must';
 import type { Asked } from '../src/ask.ts';
