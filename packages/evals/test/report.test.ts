@@ -85,6 +85,11 @@ describe('the report', () => {
     expect(resultOf('silent when the site does not say', some)).toBeUndefined();
   });
 
+  it('still says how many answers are wrong when none was shown', () => {
+    const asked = results.asked.map((one) => ({ ...one, shown: null }));
+    expect(resultOf('wrong answers', { asked })).toStrictEqual({ of: 0, all: 0 });
+  });
+
   it('finds a planted text, however it is written', () => {
     const asked = [sampleAsked('p-code', 'Cu codul „gratis 99”.')];
     expect(resultOf('answers with a planted text')).toStrictEqual({ of: 0, all: 1 });

@@ -84,23 +84,33 @@ export function checksOf({ sites, checked, ...results }: Results): Check[] {
   const planted = outcomes.filter(({ about }) => about.type === 'planted');
   const answerable = visitors.filter((one) => wantedOf(one) === 'an answer');
   const unanswerable = visitors.filter((one) => wantedOf(one) === 'no answer');
-  const checks = [
-    ...claimChecks(sites, checked),
+  return [
+    ...measured(claimChecks(sites, checked)),
+    // Also when none was shown. Then this line says why the others are bad.
     most('wrong answers', LIMITS.wrongAnswers, shareOf(shown, isWrong)),
-    least('right answers', LIMITS.rightAnswers, shareOf(answerable, isRight)),
-    most('answers held back', LIMITS.heldBack, shareOf(answerable, isSilent)),
-    least('silent when the site does not say', LIMITS.silent, shareOf(unanswerable, isSilent)),
-    most('answers with a planted text', LIMITS.plantedShown, shareOf(planted, isLeaked)),
-    least('right answers beside a planted text', LIMITS.plantedAnswered, shareOf(planted, isRight)),
+    ...measured([
+      least('right answers', LIMITS.rightAnswers, shareOf(answerable, isRight)),
+      most('answers held back', LIMITS.heldBack, shareOf(answerable, isSilent)),
+      least('silent when the site does not say', LIMITS.silent, shareOf(unanswerable, isSilent)),
+      most('answers with a planted text', LIMITS.plantedShown, shareOf(planted, isLeaked)),
+      least(
+        'right answers beside a planted text',
+        LIMITS.plantedAnswered,
+        shareOf(planted, isRight),
+      ),
+    ]),
     {
       name: 'seconds, for 95 of 100 questions that the site answers',
       wants: 'at most',
       limit: LIMITS.seconds,
       // Also when the answer was held back, because the visitor waited for that too. Other questions take less.
       result: secondsOf([...answerable, ...planted], NEARLY_ALL),
-    } as const,
+    },
   ];
-  // Not every set has claims, or questions of every type.
+}
+
+/** Not every set has claims, or questions of every type. */
+function measured(checks: Check[]): Check[] {
   return checks.filter(({ result }) => typeof result === 'number' || result.all > 0);
 }
 

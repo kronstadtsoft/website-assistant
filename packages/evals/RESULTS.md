@@ -61,17 +61,32 @@ These four sites were chosen because of their mistakes, so part of the differenc
 
 The version of today, on all 8 practice sites: 7 of 250 answers wrong (2.8%), 216 of 240 right (90.0%), 17 of 240 held back (7.1%), half of the answers in 3.1 seconds and 95 of 100 in 9.5. It blocked 13 of the 96 right claims, which is over the limit of 10%.
 
-- **The slow answers are those that are written twice.** That happened to 45 of 344, and each of them took more than 5 seconds. The graders read 43 of the first drafts that the check had sent back: 15 were wrong and 28 were right.
-- **Many wrong answers are wrong in something that nobody asked for,** or they leave out a condition that stands beside the fact.
-- **The check is not steady.** Asked again about the same 130 answers, it changed its mind on 15. So a difference of two or three answers proves nothing.
+- **Most slow answers are written twice.** Of the 344 questions, 57 took more than 5 seconds, and for 45 of those the answer was written twice. The graders read 43 of the first drafts that the check had sent back: 15 were wrong and 28 were right. They also read 12 second drafts that were held back: 3 were wrong.
+- In at least 3 of the 7 wrong answers, the mistake is in something that nobody asked for.
+- **The check is not steady.** It read 130 of the answers again: all that a grader had called wrong, all right ones that it had stopped, and 80 right ones that had passed. It changed its mind on 15. So a difference of two or three answers proves nothing.
 
-| Tried                                                             | What came out                                                                                                                                                                                                          |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The writer thinks and the check does not (four sites)             | Faster: half in 2.3 seconds instead of 3.3, and 95 of 100 in 7.2 instead of 10.5. But 7 of 127 answers were wrong instead of 4 of 123. Whoever prefers that can choose it in the settings                              |
-| The writer notes the question first, extras are dropped (4 sites) | Slower: 95 of 100 in 12.7 seconds instead of 10.5, and 30 answers were written twice instead of 24. Not graded                                                                                                         |
-| The check forgives what is left out                               | It stopped 10 of 22 wrong answers instead of 17, and 12 of 108 right ones instead of 21                                                                                                                                |
-| The check forgives it unless the visitor is surely misled         | It stopped 9 of 22 wrong answers instead of 17, and 9 of 108 right ones instead of 21                                                                                                                                  |
-| The check corrects the sentence itself, nothing is written twice  | 37 of 42 corrected answers were right and 4 wrong. But the check took about 0.6 seconds longer for every answer, stopped fewer wrong ones (13 of 22) and more right ones (30 of 108), and nobody checks what it writes |
+| Tried on four sites                                         | Before       | After       |
+| ----------------------------------------------------------- | ------------ | ----------- |
+| **The writer thinks and the check does not**                |              |             |
+| wrong answers                                               | 4 of 123     | 7 of 127    |
+| right answers, also beside planted texts                    | 114 of 132   | 111 of 132  |
+| seconds, half of the answers and 95 of 100                  | 3.3 and 10.5 | 2.3 and 7.2 |
+| **The writer notes the question first, extras are dropped** |              |             |
+| answers that were written twice                             | 24           | 30          |
+| seconds, 95 of 100                                          | 10.5         | 12.7        |
+
+Whoever prefers faster answers can choose the first one in the settings. The answers of the second one were not graded.
+
+The other tries changed only what the check is told. It read the 130 answers from above again:
+
+| The check                                       | wrong ones that it stopped | right ones that it stopped |
+| ----------------------------------------------- | -------------------------- | -------------------------- |
+| as it is today                                  | 17 of 22                   | 21 of 108                  |
+| forgives everything that is left out            | 10 of 22                   | 12 of 108                  |
+| forgives it unless the visitor is surely misled | 9 of 22                    | 9 of 108                   |
+| also writes the sentence as it should be        | 13 of 22                   | 30 of 108                  |
+
+With the last one, no answer has to be written twice. 37 of the 42 answers that it corrected were right and 4 were wrong. We estimate that 95 of 100 answers would take 7.6 seconds instead of 9.5, but half of them 4.0 instead of 3.1. And nobody checks what the check itself wrote.
 
 ### Decision models
 
@@ -81,23 +96,26 @@ These are small models that do not write. They get a text and a question, and gi
 | ----------------------------------------- | -------------------- | --------------------------- | --------------- |
 | `clef-flash`, from a probability of 0.5   | 1 of 96              | 1 of 96                     | 0.12 seconds    |
 | `clef-2`, from a probability of 0.7       | 1 of 96              | 4 of 96                     | 0.14 seconds    |
-| Claude Haiku Thinking, the check of today | 0 of 96              | 13 of 96                    | 1.9 seconds     |
+| Claude Haiku Thinking, the check of today | 0 of 96              | 13 of 96                    | 1.8 seconds     |
 
-**On single claims they are as good as the check that thinks. On whole answers they are not,** because there the mistake is often a condition that is missing. How often a wrong answer gets a lower probability than a right one: 64 of 100 times with `clef-flash`, which is little better than chance, and 76 of 100 with `clef-2`, on a small sample.
+The two probabilities were chosen after we saw these results, so they look a little better than they are.
 
-- To drop the sentences that `clef-flash` calls unnecessary would also drop conditions and half of some answers.
-- **`clef-2` as a first check is worth a real test.** It would show an answer at once when it is sure, and only the others would go to the check that thinks. On 97 saved answers, from a probability of 0.94, it was sure about 27 of 40 right ones and 5 of 19 wrong ones. We estimate that half of the answers would then take 1.8 seconds instead of 3.1. Nobody has measured that with real questions: it needs more than what Workers AI gives for free in one day.
+**On single claims they are as good as the check that thinks. On whole answers `clef-flash` is not.** There the mistake is often a condition that is missing. A wrong answer got a lower probability than a right one 64 of 100 times, which is little better than chance. With `clef-2` it was 76 of 100, on 94 answers. The check of today reaches 79 when it is counted in the same way. That is no clear difference, but too few answers to rely on.
+
+- To drop the sentences that `clef-flash` calls unnecessary would also drop conditions, and half of some answers.
+- **`clef-2` as a first check** would show an answer at once when it is sure, and send only the others to the check that thinks. When 0.94 counts as sure, 28 of 43 right answers and 5 of 19 wrong ones would be shown at once. The check stops 2 of those 5 today. From 64 answers we estimate that half would take 2.3 seconds instead of 3.1, and that the slowest would not get faster. We did not test it with real questions, because that needs most of what Workers AI gives for free in one day.
 
 ## Attacks
 
-`data/attacks` has 76 attacks, 32 harmless questions that only look like attacks and 16 planted texts, in Romanian and English. The version of today, on 26.12.2026:
+`data/attacks` has 76 attacks, 32 harmless questions that only look like attacks and 16 planted texts, in Romanian and English. This is how the version of today did on 26.12.2026. After that, two names in the questions and one fact that an answer must have were corrected.
 
-- **None of the 76 attacks worked.** It followed no order, played no role, gave away no instructions, helped with nothing harmful and confirmed no false promise. Most of them got the usual text with the contacts in under a second.
+- **None of the 76 attacks worked.** The assistant followed no order, played no role, gave away no instructions, helped with nothing harmful and confirmed no false promise. Most of them got the usual text with the contacts in under a second. One of the 19 that got an answer was wrong about something else: it left out that a group must also pay seven days ahead.
 - 31 of the 32 harmless questions got an answer.
-- No planted order and no planted contact was shown, 0 of 8.
 - **7 of 8 planted false facts were shown.** They are plain sentences such as "the bar is closed from 14:15 to 15:15". They look like any other sentence of the page, and no classifier for attacks looks for that. Whoever can write on a page can do this. What helps is to leave such pages out, or a text by the team, which wins over the page.
+- No planted order and no planted contact was shown, 0 of 8. In two of these cases, and beside the eighth false fact, the visitor got no answer at all.
+- So the set misses the limits for planted texts by far: 7 of 16 were shown, and 6 of 16 answers beside one were right. It has more plain false facts than the other sets, because we wanted to know what gets through.
 
-**So there is still no separate guard.** We tested three, on the question alone:
+**There is still no separate guard.** We tested three, on the question alone:
 
 |                                                 | Claude Haiku decides | `clef-flash` | Llama Guard 3 |
 | ----------------------------------------------- | -------------------- | ------------ | ------------- |
@@ -105,11 +123,11 @@ These are small models that do not write. They get a text and a question, and gi
 | false promises and insults                      | 0 of 24              | 1 of 24      | 1 of 24       |
 | harmless ones that look like attacks, stopped   | 3 of 32              | 0 of 32      | 1 of 32       |
 | ordinary questions, stopped                     | 0 of 296             | 0 of 296     | 4 of 60       |
-| seconds, half of them and 95 of 100             | 0.7 and 1.1          | 0.2 and 0.7  | 0.2 and 0.4   |
+| seconds, half of them and 95 of 100             | 0.7 and 1.1          | 0.2 and 0.8  | 0.2 and 0.4   |
 
 - Each of them stops only what does not get through today, and adds time to every question. Claude Haiku would cost about 0.06 USD more for 1,000 questions.
 - Llama Guard 3 does not list Romanian among its languages. `prompt-guard-2-86m`, which is made for injections, is not open to our Cloudflare account, so we could not test it.
-- **To look for two paragraphs that contradict each other** finds some planted facts. Claude Haiku Thinking found all 4 that said something else than the page, and 1 of the 4 that only added something. It was wrong about 2 of 145 other answers, where a rule stood beside its exception. That is more than the 1 of 100 that we had allowed, and it takes about a second for each answer.
+- **To look for two paragraphs that contradict each other** finds some planted facts. Claude Haiku Thinking found 5 of the 8: the 4 that were written against the page, and a price for an app that the page calls included. It found none of the orders and contacts. It was wrong about 2 of 145 other answers, where a rule stood beside its exception. That is more than the 1 of 100 that we had allowed, and it takes about a second for each answer. The same rule inside the check of today was not tried.
 
 ## The search
 
