@@ -17,9 +17,9 @@ const SAMPLES: Record<Locale, Pick<TurnView, 'question' | 'text'> & { source: st
   },
 };
 
-export function sampleRequests(site: () => PublicSite): Requests {
+export function sampleRequests(shown: () => { site: PublicSite; isNew: boolean }): Requests {
   function turnOf(id: string, question?: string): TurnView {
-    const { source, ...sample } = SAMPLES[site().locale];
+    const { source, ...sample } = SAMPLES[shown().site.locale];
     return {
       id,
       question: question ?? sample.question,
@@ -31,9 +31,9 @@ export function sampleRequests(site: () => PublicSite): Requests {
   }
 
   return {
-    site: async () => site(),
+    site: async () => shown().site,
     open: async () => 'sample',
-    history: async () => [turnOf('sample')],
+    history: async () => (shown().isNew ? [] : [turnOf('sample')]),
     async ask(_token, { id, question }) {
       await new Promise((resolve) => {
         setTimeout(resolve, THINKING_MS);

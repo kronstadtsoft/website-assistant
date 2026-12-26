@@ -20,6 +20,7 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
     "esbuild": "0.28.2"
   }
 }

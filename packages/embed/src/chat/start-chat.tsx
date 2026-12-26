@@ -11,7 +11,7 @@ import { isDarkScheme } from '../scheme.ts';
 import type { TabStorage } from '../storage.ts';
 import { Chat } from './chat.tsx';
 import { type Conversation, createConversation } from './conversation.ts';
-import { saysOpened, tellHostPage } from './host-page.ts';
+import { listenToHostPage, tellHostPage } from './host-page.ts';
 import { LANGUAGE_KEY, languageOf } from './language.ts';
 import { NotLoaded } from './not-loaded.tsx';
 import { screen } from './screen.ts';
@@ -27,6 +27,8 @@ const page = document.documentElement;
 const { searchParams } = new URL(location.href);
 /** A screen reader says only what changes after the page is shown, so what is said first waits this long. */
 const SHOWN_MS = 100;
+/** As long as `motion.css` takes to bring everything in. */
+const ARRIVAL_MS = 1500;
 
 /** Returns what loads the site and the conversation again. */
 export function startChat({ id, requests, storage }: Source): () => void {
@@ -49,6 +51,7 @@ export function startChat({ id, requests, storage }: Source): () => void {
         draw(state.locale, language.words.frame(site.name), <Chat view={view} />);
       });
       chat.start();
+      arrive();
       conversation = chat;
       setTimeout(() => {
         void chat.resume();
@@ -70,13 +73,17 @@ export function startChat({ id, requests, storage }: Source): () => void {
       conversation.openMenu(false);
     }
   });
-  addEventListener('message', (event) => {
-    if (saysOpened(event)) {
-      screen.focus();
-    }
+  listenToHostPage(screen.focus, (question) => {
+    conversation?.askFromPage(question);
   });
   start();
   return start;
+}
+
+/** Only the first time. Later the same things are drawn again, and stay where they are. */
+function arrive(): void {
+  page.classList.add('arriving');
+  setTimeout(() => page.classList.remove('arriving'), ARRIVAL_MS);
 }
 
 function draw(locale: Locale, title: string, content: ComponentChildren): void {

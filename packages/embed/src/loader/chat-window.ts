@@ -1,13 +1,13 @@
-// The window that the button opens: the iframe with the chat, and what the visitor sees until it is there.
+// The window that the button opens.
 import { createButton } from './button.ts';
+import { type ChatArea, createChatArea } from './chat-area.ts';
 import { createDialog } from './dialog.ts';
-import { createFrame } from './frame.ts';
 import type { Host } from './host.ts';
 import type { Settings } from './settings.ts';
 import { themeOfPage } from './theme.ts';
 
-export interface ChatWindow {
-  element: HTMLElement;
+export interface ChatWindow extends Pick<ChatArea, 'ask'> {
+  element: HTMLDialogElement;
   /** For whoever pressed a button. The focus goes into the chat. */
   open: () => void;
   /** Without the focus. */
@@ -19,63 +19,45 @@ export interface ChatWindow {
 
 export function createChatWindow(settings: Settings, host: Host, closed: () => void): ChatWindow {
   const { words, name } = settings;
-  const status = document.createElement('p');
-  status.role = 'status';
   // The chat has its own close button. This one is for the time before it is there, or when it never comes.
   const closeButton = createButton('close', 'close');
   closeButton.ariaLabel = words.close;
 
   const { element, show: showDialog, close } = createDialog(host, whenClosed);
   prepare(element, words.frame(name));
-  element.append(status, closeButton);
-  closeButton.addEventListener('click', close);
-
-  const frame = createFrame(settings, {
+  const area = createChatArea(element, settings, {
+    where: 'window',
     ready() {
       // Who went on working on the page is left alone.
       const hasFocus = host.root.activeElement !== null;
-      showChat();
       closeButton.hidden = true;
       if (element.open && hasFocus) {
-        frame.focus();
+        area.focus();
       }
-    },
-    failed: showChat,
-    late() {
-      element.classList.add('late');
-      status.textContent = words.unavailable;
     },
     close,
   });
-
-  /** It has its own words from now on. */
-  function showChat(): void {
-    element.classList.remove('empty');
-    status.textContent = '';
-  }
+  element.append(closeButton);
+  closeButton.addEventListener('click', close);
 
   function whenClosed(): void {
-    if (!frame.isReady()) {
+    if (!area.isReady()) {
       reset();
     }
     closed();
   }
 
   function reset(): void {
-    frame.drop();
-    element.removeAttribute('open');
-    element.classList.remove('late');
-    element.classList.add('empty');
-    status.textContent = words.opening;
+    // Not only without its attribute: over the whole screen, it would still keep the visitor out of the page.
+    close();
+    area.reset();
     closeButton.hidden = false;
   }
 
   function show(): void {
-    if (!frame.isLoaded()) {
-      const theme = settings.theme ?? themeOfPage();
-      host.use(theme);
-      frame.load(status, theme);
-    }
+    const theme = settings.theme ?? themeOfPage();
+    host.use(theme);
+    area.load(theme);
     showDialog();
     const focused = host.root.activeElement;
     if (focused instanceof HTMLElement) {
@@ -85,15 +67,15 @@ export function createChatWindow(settings: Settings, host: Host, closed: () => v
 
   function open(): void {
     show();
-    if (frame.isReady()) {
-      frame.focus();
+    if (area.isReady()) {
+      area.focus();
     } else {
       // Not the close button. Who already writes would press it with the first space.
       element.focus();
     }
   }
 
-  return { element, open, show, close, reset };
+  return { element, open, show, close, reset, ask: area.ask };
 }
 
 function prepare(element: HTMLElement, name: string): void {

@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { Icon } from './icon.tsx';
 import { PrivacyLink } from './privacy-link.tsx';
 import { RemovePrevious } from './removal.tsx';
 import type { View } from './view.ts';
@@ -31,10 +32,17 @@ function Suggestions({ view: { language, conversation } }: { view: View }): JSX.
     <div class="suggestions">
       <h2>{words.suggestions}</h2>
       <ul>
-        {texts.suggestions.map((question) => (
-          <li key={question}>
-            <button type="button" class="suggestion" onClick={() => conversation.ask(question)}>
-              {question}
+        {texts.suggestions.map((question, index) => (
+          <li key={question} style={{ '--i': index }}>
+            <button
+              type="button"
+              class="suggestion"
+              onClick={() => {
+                conversation.ask(question);
+              }}
+            >
+              <span>{question}</span>
+              <Icon name="send" />
             </button>
           </li>
         ))}

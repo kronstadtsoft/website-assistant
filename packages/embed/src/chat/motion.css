@@ -1,0 +1,249 @@
+/* What moves in the chat. Each movement says something: where a question went, that the assistant is at work, what is new.
+   Whoever asked their device for less motion gets none of it, and nothing of the chat depends on it. */
+@layer base {
+  :root {
+    --spring: linear(
+      0,
+      0.05,
+      0.164,
+      0.304,
+      0.445,
+      0.573,
+      0.684,
+      0.775,
+      0.846,
+      0.9,
+      0.939,
+      0.966,
+      0.984,
+      0.995,
+      1.002,
+      1.005,
+      1.006,
+      1.006,
+      1.005,
+      1.003,
+      1
+    );
+    --bounce: linear(
+      0,
+      0.061,
+      0.208,
+      0.396,
+      0.589,
+      0.763,
+      0.906,
+      1.011,
+      1.079,
+      1.116,
+      1.126,
+      1.119,
+      1.101,
+      1.077,
+      1.053,
+      1.031,
+      1.012,
+      0.999,
+      0.99,
+      0.985,
+      0.984,
+      0.985,
+      0.987,
+      0.99,
+      1
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The chat arrives: the paper comes up over the colour, then the welcome and the first questions. Only the edge of
+       the paper moves. If the field did, Safari would scroll the website after the cursor of whoever writes already. */
+    .arriving .chat {
+      background: var(--header);
+    }
+    .arriving .lights {
+      bottom: -60dvh;
+    }
+    .arriving .sheet {
+      animation: come-up 0.7s var(--spring) backwards;
+    }
+    .arriving :is(.log, .form) {
+      animation: appear 0.4s 0.2s backwards;
+    }
+    .arriving .welcome span {
+      animation: rise 0.7s calc(0.12s + var(--i) * 0.05s) var(--spring) backwards;
+    }
+    .arriving .scope {
+      animation: rise 0.6s 0.2s var(--spring) backwards;
+    }
+    .arriving .suggestions li {
+      animation: rise 0.7s calc(0.28s + var(--i) * 0.07s) var(--spring) backwards;
+    }
+    .lights::before {
+      animation: shine 3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+    .lights::after {
+      animation: shade 3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+    /* The first question takes the place of the welcome. */
+    .welcome {
+      transition:
+        grid-template-rows 0.55s var(--spring),
+        opacity 0.2s,
+        visibility 0.55s;
+    }
+    .intro {
+      animation: appear 0.4s backwards;
+    }
+
+    /* At work. */
+    .busy .work {
+      animation-play-state: running;
+    }
+    .work {
+      transition: opacity 0.4s;
+      animation: pass 1.7s ease-in-out infinite paused;
+    }
+    .waiting {
+      animation: rise 0.5s 0.15s var(--spring) backwards;
+    }
+    .dots i {
+      animation: hop 1.2s ease-in-out infinite;
+    }
+    .dots i:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+    .dots i:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+
+    /* The answer unfolds from the top, then come its source and the question whether it helped. */
+    .arrived .answer {
+      animation:
+        unfold 0.8s ease-out,
+        rise 0.6s var(--spring);
+      mask: linear-gradient(#000 50%, transparent) 0 0 / 100% 200% no-repeat;
+    }
+    .arrived :is(.sources li, .contacts li) {
+      animation: rise 0.6s 0.3s var(--spring) backwards;
+    }
+    .arrived .sources h3 {
+      animation: appear 0.4s 0.3s backwards;
+    }
+    .arrived .rating {
+      animation: appear 0.4s 0.55s backwards;
+    }
+
+    /* What answers to a press. */
+    .suggestion,
+    .source,
+    .tool,
+    .rating button,
+    .contacts a,
+    .below,
+    .send {
+      transition:
+        background-color 0.15s,
+        color 0.15s,
+        scale 0.35s var(--bounce);
+    }
+    .suggestion svg,
+    a.source svg:last-of-type {
+      transition: translate 0.35s var(--bounce);
+    }
+    .suggestion:hover svg {
+      translate: 0 -3px;
+    }
+    a.source:hover svg:last-of-type {
+      translate: 2px -2px;
+    }
+    :is(.suggestion, .source, .tool, .rating button, .contacts a, .below, .send):active {
+      scale: 0.96;
+    }
+    .send:disabled {
+      scale: 0.9;
+    }
+    .rating button[aria-pressed="true"] svg {
+      animation: nod 0.6s var(--bounce);
+    }
+    .field {
+      transition:
+        border-color 0.15s,
+        box-shadow 0.2s;
+    }
+    .menu {
+      transform-origin: top right;
+      animation: pop 0.3s var(--spring);
+    }
+    .ask,
+    .below {
+      animation: rise 0.4s var(--spring);
+    }
+  }
+
+  @keyframes come-up {
+    from {
+      clip-path: inset(100% 0 0 round var(--round) var(--round) 0 0);
+    }
+    to {
+      clip-path: inset(0 round var(--round) var(--round) 0 0);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.125rem);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes unfold {
+    from {
+      mask-position: 0 100%;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @keyframes nod {
+    from {
+      transform: rotate(-24deg) scale(0.8);
+    }
+  }
+  @keyframes hop {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-0.3125rem);
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translate(24rem, 6rem) scale(0.7);
+    }
+  }
+  @keyframes shade {
+    from {
+      transform: translate(-22rem, 8rem) scale(0.8);
+    }
+  }
+  @keyframes pass {
+    from {
+      translate: -100%;
+    }
+    to {
+      translate: 100%;
+    }
+  }
+}

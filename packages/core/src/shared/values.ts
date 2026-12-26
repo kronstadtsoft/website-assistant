@@ -185,6 +185,7 @@ export const MAX_QUESTION = 1000;
 /** What the settings of a site can hold: letters, unless it says something else. */
 export const MAX_SETTINGS = {
   name: 80,
+  greeting: 60,
   scope: 200,
   suggestion: 120,
   fallback: 500,

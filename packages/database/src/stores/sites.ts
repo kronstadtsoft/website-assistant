@@ -1,10 +1,9 @@
 import {
   type Act,
   type Database,
+  forReleaseBefore,
   type SiteSettings,
   type SiteStore,
-  StoredSettings,
-  withoutLook,
 } from '@website-assistant/core';
 import { refuseUnless, unchanged } from '../guard.ts';
 import { all, first, insertInto, type Sql, type Statement, sql, write } from '../sql.ts';
@@ -16,6 +15,7 @@ import {
   currentSite,
   deletedSite,
   oneSite,
+  settingsOf,
   siteIsThere,
   siteOf,
 } from './site-rows.ts';
@@ -49,7 +49,7 @@ function createSiteStore(db: Sql, workspace: string): SiteStore {
         before: row.numberOrNull('was_version'),
         shown: row.number('number'),
         decided: row.number('decided'),
-        settings: row.json('settings', StoredSettings),
+        settings: settingsOf(row),
       }));
     },
 
@@ -117,8 +117,8 @@ function insertVersion(
     workspace,
     site: id,
     number: sql`(select latest from ${oneSite(workspace, id)})`,
-    settings: JSON.stringify(withoutLook(settings)),
-    with_look: JSON.stringify(settings),
+    settings: JSON.stringify(settings),
+    with_look: JSON.stringify(forReleaseBefore(settings)),
     author: person.name,
     created_at: at,
   });

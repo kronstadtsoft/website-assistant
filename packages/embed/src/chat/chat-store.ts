@@ -22,6 +22,8 @@ interface Data {
   spoken: string;
   /** The question whose answer arrived while the visitor was reading somewhere else. */
   below: string | null;
+  /** The question that something came to last, after the page was shown. */
+  arrived: string | null;
   isMenuOpen: boolean;
   /** Whether the chat asks if it should really delete the conversation. */
   isRemovalOpen: boolean;
@@ -67,6 +69,7 @@ export function createChatStore(deps: ChatStoreDeps): ChatStore {
     draft: storage.text(draftKey) ?? '',
     spoken: '',
     below: null,
+    arrived: null,
     isMenuOpen: false,
     isRemovalOpen: false,
     isRemoving: false,

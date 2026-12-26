@@ -33,6 +33,7 @@ export const settings = {
   suggestions: (most: number): string => `Întrebări propuse, câte una pe rând, cel mult ${most}`,
   tooManySuggestions: (most: number): string => `Sunt cel mult ${most} întrebări.`,
   fallback: 'Ce spune când nu găsește răspunsul',
+  greeting: 'Salutul de la început',
   button: 'Textul butonului care deschide chatul',
   field: 'Textul din câmpul pentru întrebare',
   alsoIn: (language: string): string => `Răspunde și în: ${language}`,
@@ -44,6 +45,8 @@ export const settings = {
   tooManyOrigins: (most: number): string => `Sunt cel mult ${roCount(most, 'o adresă', 'adrese')}.`,
   code: 'Pune codul acesta în paginile site-ului, înainte de </body>:',
   copyCode: 'Copiază codul',
+  inPage:
+    'Asistentul poate sta și într-o pagină, în locul butonului din colț. Pune acest element acolo unde îl vrei:',
 
   contactsHelp: 'Le primește vizitatorul când asistentul nu știe răspunsul.',
   contact: (number: number): string => `Contactul ${number}`,

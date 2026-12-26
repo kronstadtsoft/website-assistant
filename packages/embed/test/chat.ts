@@ -137,6 +137,7 @@ function createTestScreen(): Pick<TestChat, 'moves' | 'visitor'> & { screen: Scr
     focusMenu: note('focus menu'),
     recoverFocus: note('recover focus'),
     pressed: note('pressed'),
+    leave: note('leave'),
     follow: note('follow'),
     isFollowing: () => visitor.isFollowing,
     isInView: () => visitor.isInView,

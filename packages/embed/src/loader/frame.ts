@@ -1,5 +1,5 @@
 // The iframe with the chat: how it loads, and what it and the page say to each other.
-import { isSignal, send } from '../signals.ts';
+import { isSignal, send, sendQuestion } from '../signals.ts';
 import type { Settings, Theme } from './settings.ts';
 
 /** After this time the visitor reads that the chat did not come. */
@@ -19,10 +19,12 @@ export interface FrameEvents {
 export interface ChatFrame {
   isReady: () => boolean;
   /** Starts to load the chat, right after this element. */
-  load: (before: Element, theme: Theme) => void;
+  load: (before: Element, how: { theme: Theme; where: 'window' | 'page' }) => void;
   isLoaded: () => boolean;
   /** Puts the focus into the chat, which chooses the place itself. */
   focus: () => void;
+  /** Only once it is ready. */
+  ask: (question: string) => void;
   /** Takes the chat away, so that the next `load` starts afresh. */
   drop: () => void;
 }
@@ -33,7 +35,7 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
   let isReady = false;
   let patience = 0;
 
-  addEventListener('message', ({ origin: from, source, data }: MessageEvent<unknown>) => {
+  function hear({ origin: from, source, data }: MessageEvent<unknown>): void {
     if (from !== origin || !frame || source !== frame.contentWindow) {
       return;
     }
@@ -49,26 +51,35 @@ export function createFrame(settings: Settings, events: FrameEvents): ChatFrame 
       isReady = true;
       events.ready();
     }
-  });
+  }
 
   return {
     isLoaded: () => frame !== null,
     isReady: () => isReady,
-    load(before, theme) {
+    load(before, { theme, where }) {
       frame = document.createElement('iframe');
       frame.title = words.frame(name);
-      frame.src = `${origin}/c/${id}?lang=${locale}&theme=${theme}`;
+      frame.src = `${origin}/c/${id}?lang=${locale}&theme=${theme}&in=${where}`;
       before.after(frame);
+      addEventListener('message', hear);
       patience = setTimeout(events.late, PATIENCE_MS);
     },
     focus() {
       if (frame?.contentWindow) {
-        frame.focus();
+        // Whoever wants to show it has already begun to scroll there.
+        frame.focus({ preventScroll: true });
         send(frame.contentWindow, 'opened', origin);
+      }
+    },
+    ask(question) {
+      if (frame?.contentWindow) {
+        sendQuestion(frame.contentWindow, question, origin);
       }
     },
     drop() {
       clearTimeout(patience);
+      // A page can have a new place with every view, and each would stay in the memory.
+      removeEventListener('message', hear);
       frame?.remove();
       frame = null;
       isReady = false;

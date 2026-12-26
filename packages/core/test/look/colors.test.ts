@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOOK } from '../../src/look/choices.ts';
-import { type Colors, contrast, darkOf, paletteOf } from '../../src/look/colors.ts';
+import { type Colors, contrast, darkOf, type Palette, paletteOf } from '../../src/look/colors.ts';
 
 /** Every step is a possible value of red, green or blue. */
 const STEPS = [0, 40, 80, 120, 160, 200, 255];
@@ -15,6 +15,9 @@ const CHOSEN: Colors[] = ALL.flatMap((paper, index) =>
     ink,
   })),
 );
+/** This takes far longer than to look at them, so it is done once. */
+const PALETTES: Palette[] = CHOSEN.map((colors) => paletteOf(colors));
+const NIGHTS: Colors[] = CHOSEN.map((colors) => darkOf(colors));
 
 function hexOf(parts: number[]): string {
   return `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
@@ -35,10 +38,10 @@ function contrastOf(one: string, other: string): number {
 }
 
 /** The worst contrast of what stands on what, whatever somebody chose. */
-function worst(of: (colors: Colors) => [string, string][]): number {
+function worst<Made>(all: Made[], of: (one: Made) => [string, string][]): number {
   let least = 21;
-  for (const colors of CHOSEN) {
-    least = Math.min(least, ...of(colors).map(([one, other]) => contrastOf(one, other)));
+  for (const made of all) {
+    least = Math.min(least, ...of(made).map(([one, other]) => contrastOf(one, other)));
   }
   return least;
 }
@@ -52,33 +55,44 @@ describe('the colours of a look', () => {
 
   it('can always be read, on every surface', () => {
     expect(CHOSEN.length).toBeGreaterThan(19_000);
-    const least = worst((colors) => {
-      const { accent, on, paper, shade, press, ink, soft, wrong } = paletteOf(colors);
-      return [
-        [on, accent],
-        ...[paper, shade, press].flatMap((surface): [string, string][] => [
-          [ink, surface],
-          [soft, surface],
-          [wrong, surface],
-        ]),
-      ];
-    });
+    const least = worst(PALETTES, ({ accent, on, paper, shade, press, ink, soft, wrong }) => [
+      [on, accent],
+      ...[paper, shade, press].flatMap((surface): [string, string][] => [
+        [ink, surface],
+        [soft, surface],
+        [wrong, surface],
+      ]),
+    ]);
     expect(least).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('always show where the field is', () => {
-    const least = worst((colors) => {
-      const { edge, paper } = paletteOf(colors);
-      return [[edge, paper]];
-    });
+  it('can be read on the lights of the accent', () => {
+    const least = worst(PALETTES, ({ on, bright, deep }) => [
+      [on, bright],
+      [on, deep],
+    ]);
+    expect(least).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['green gets a warmer light and a colder shadow', '#1b4332', '#41824f', '#132f2f'],
+    ['amber stays golden', '#e0a83a', '#edce51', '#b1622e'],
+    ['yellow has no green in its shadow', '#ffd60a', '#ffd324', '#bb5a07'],
+    ['grey stays grey', '#444444', '#737373', '#303030'],
+  ])('%s', (_case, accent, bright, deep) => {
+    expect(paletteOf({ ...DEFAULT_LOOK.colors, accent })).toMatchObject({ bright, deep });
+  });
+
+  it('always show where the field is, and what has the focus', () => {
+    const least = worst(PALETTES, ({ edge, ring, paper }) => [
+      [edge, paper],
+      [ring, paper],
+    ]);
     expect(least).toBeGreaterThanOrEqual(3);
   });
 
   it('can be read in the dark too, when nobody chose those', () => {
-    const least = worst((colors) => {
-      const { paper, ink } = darkOf(colors);
-      return [[paper, ink]];
-    });
+    const least = worst(NIGHTS, ({ paper, ink }) => [[paper, ink]]);
     expect(least).toBeGreaterThanOrEqual(4.5);
   });
 

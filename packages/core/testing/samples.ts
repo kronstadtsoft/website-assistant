@@ -25,6 +25,7 @@ export function sampleSettings(more: Partial<SiteSettings> = {}): SiteSettings {
         scope: 'Întrebări despre magazin.',
         suggestions: ['Care e programul?'],
         fallback: 'Nu am găsit răspunsul. Ne poți contacta direct.',
+        greeting: null,
         button: null,
         field: null,
       },

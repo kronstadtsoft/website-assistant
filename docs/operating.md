@@ -14,7 +14,7 @@ Everything runs in your own Cloudflare account: two small programs (Workers), on
 ## Install
 
 ```bash
-git clone --branch v0.3.0 https://github.com/kronstadtsoft/website-assistant.git
+git clone --branch v0.4.0 https://github.com/kronstadtsoft/website-assistant.git
 cd website-assistant
 pnpm install
 pnpm --filter @website-assistant/cloudflare exec wrangler login
@@ -72,18 +72,18 @@ Cloudflare's logs are off, because they may be kept outside the EU. What happene
 
 ## Upgrade
 
-[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.3.0:
+[CHANGELOG.md](../CHANGELOG.md) has the releases. For 0.4.0:
 
 ```bash
 git fetch --tags
-git checkout v0.3.0
+git checkout v0.4.0
 pnpm install
 pnpm go-live
 ```
 
 - It upgrades the database first, then both Workers. Visitors do not notice.
 - Before an upgrade, make a backup in the panel.
-- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported. Version 0.2 knows only the colour and the corner of an assistant. When its settings are saved there, or restored from a backup that was made there, the rest of its look has to be set again after the next upgrade.
+- **To go back one release,** check out the older version and run `pnpm install` and `pnpm go-live` again. The database keeps its new form, and the release before can work with it. Going back further is not supported. Version 0.3 does not know the greeting, the lights at the top, the font Modern and the question in a bubble, and shows what is nearest. When the settings of an assistant are saved there, these have to be set again after the next upgrade.
 
 ## Backups
 

@@ -1,6 +1,6 @@
 {
   "name": "website-assistant-root",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "lint": "oxlint packages",
     "deadcode": "knip",
     "typecheck": "pnpm -r --parallel --filter './packages/*' typecheck",
-    "test": "pnpm -r --parallel --filter './packages/*' test",
+    "test": "pnpm -r --no-sort --workspace-concurrency=2 --filter './packages/*' test",
     "test:browser": "pnpm --filter @website-assistant/e2e test:browser"
   },
   "devDependencies": {

@@ -8,10 +8,10 @@ import { createPlacing } from './placing.ts';
 import type { Screen } from './screen.ts';
 
 export interface Asking {
-  /** Does nothing with an empty or too long question, or while the chat is busy. */
-  ask: (text: string) => void;
+  /** False when it did nothing: with an empty or too long question, or while the chat is busy. */
+  ask: (text: string) => boolean;
   /** Asks what is written in the field. */
-  send: () => void;
+  send: () => boolean;
   /** Asks again. The question moves to where the server has it then. */
   retry: (turn: ChatTurn) => void;
   cancel: () => void;
@@ -22,7 +22,7 @@ export interface Asking {
 export interface AskingDeps {
   site: PublicSite;
   connection: Pick<Connection, 'ask' | 'history'>;
-  screen: Pick<Screen, 'follow' | 'isFollowing' | 'show' | 'recoverFocus'>;
+  screen: Pick<Screen, 'leave' | 'follow' | 'isFollowing' | 'show' | 'recoverFocus'>;
 }
 
 export function createAsking(store: ChatStore, deps: AskingDeps): Asking {
@@ -53,6 +53,7 @@ export function createAsking(store: ChatStore, deps: AskingDeps): Asking {
     screen.follow(turn.id);
     const settled = await settle(turn);
     const isFollowing = screen.isFollowing(turn.id);
+    change({ arrived: turn.id });
     update(settled);
     if (settled.answer && isFollowing) {
       // The answer is taller than the line that said "searching", so its question goes to the top again.
@@ -71,16 +72,18 @@ export function createAsking(store: ChatStore, deps: AskingDeps): Asking {
     }
   }
 
-  function ask(text: string): void {
+  function ask(text: string): boolean {
     const { turns, draft, isBusy } = state();
     const question = text.trim();
     if (question === '' || question.length > site.maxQuestion || isBusy) {
-      return;
+      return false;
     }
     const turn = { id: crypto.randomUUID(), question, answer: null, problem: null };
+    screen.leave(question);
     // A suggestion does not wipe what is half written.
     change({ turns: [...turns, turn], draft: draft.trim() === question ? '' : draft });
     void deliver(turn);
+    return true;
   }
 
   return {

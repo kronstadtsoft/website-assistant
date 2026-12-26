@@ -6,6 +6,7 @@ const ROMANIAN = {
   scope: 'Întreabă.',
   suggestions: [],
   fallback: 'Nu știu.',
+  greeting: null,
   button: null,
   field: null,
 };

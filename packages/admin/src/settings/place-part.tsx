@@ -41,6 +41,9 @@ function wrongIn(origins: string): string | null {
     : null;
 }
 
+/** Where the chat is a part of a page. `packages/embed` knows this name. */
+const PLACE = '<website-assistant></website-assistant>';
+
 /** What somebody pastes into the pages of the site. */
 function Code({ site }: { site: string }): ReactNode {
   const installation = useQuery({
@@ -59,6 +62,8 @@ function Code({ site }: { site: string }): ReactNode {
             <div>
               <CopyButton text={code}>{words.settings.copyCode}</CopyButton>
             </div>
+            <p>{words.settings.inPage}</p>
+            <code>{PLACE}</code>
           </div>
         );
       }}

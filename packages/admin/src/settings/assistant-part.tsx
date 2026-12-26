@@ -66,7 +66,7 @@ function Texts({
   texts: TextsForm;
   onChange: (texts: TextsForm) => void;
 }): ReactNode {
-  const { scope, suggestions, fallback, button, field } = texts;
+  const { scope, suggestions, fallback, greeting, button, field } = texts;
   return (
     <fieldset className="group">
       <legend>{MESSAGES[locale].language}</legend>
@@ -91,6 +91,14 @@ function Texts({
         value={fallback}
         wrong={tooLong(fallback, MAX_SETTINGS.fallback)}
         onChange={(next) => onChange({ ...texts, fallback: next })}
+      />
+      <Field
+        label={words.settings.greeting}
+        value={greeting}
+        placeholder={CHAT_MESSAGES[locale].hello}
+        wrong={tooLong(greeting, MAX_SETTINGS.greeting)}
+        onChange={(next) => onChange({ ...texts, greeting: next })}
+        optional
       />
       <Field
         label={words.settings.button}

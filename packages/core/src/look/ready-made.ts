@@ -6,14 +6,20 @@ export const READY_MADE = {
   standard: {},
   soft: {
     font: 'friendly',
-    corners: 24,
+    corners: 28,
     header: 'accent',
     questions: 'bubbles',
     button: { ...DEFAULT_LOOK.button, shape: 'round' },
   },
-  sharp: { corners: 0, colors: { ...DEFAULT_LOOK.colors, ink: '#000000' } },
-  classic: { font: 'serif', textSize: 17, corners: 6, header: 'accent' },
-  night: { mode: 'dark', corners: 12, questions: 'bubbles' },
+  sharp: {
+    font: 'system',
+    corners: 0,
+    header: 'plain',
+    questions: 'headings',
+    colors: { ...DEFAULT_LOOK.colors, ink: '#000000' },
+  },
+  classic: { font: 'serif', textSize: 17, corners: 6, header: 'accent', questions: 'headings' },
+  night: { mode: 'dark', corners: 16, questions: 'bubbles' },
 } as const satisfies Record<string, Partial<Look>>;
 
 /** What says whose website it is stays: the accent, the pictures, the own font, the place and the own rules. */
@@ -31,6 +37,11 @@ export function startFrom(name: keyof typeof READY_MADE, own: Look): Look {
     header: look.header,
     questions: look.questions,
     window: look.window,
-    button: { ...look.button, icon: button.icon, picture: button.picture },
+    button: {
+      // Who has no button of ours has one of the website.
+      shape: button.shape === 'none' ? 'none' : look.button.shape,
+      icon: button.icon,
+      picture: button.picture,
+    },
   };
 }

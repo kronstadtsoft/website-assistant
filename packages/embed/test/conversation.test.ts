@@ -48,15 +48,15 @@ describe(createConversation, () => {
       ['a question that is too long', 'x'.repeat(21)],
     ])('does not send %s', (_case, text) => {
       const chat = openChat();
-      chat.conversation.ask(text);
+      expect(chat.conversation.ask(text)).toBe(false);
       expect(chat.asked).toStrictEqual([]);
       expect(shown(chat)).toStrictEqual([]);
     });
 
     it('takes one question at a time', async () => {
       const chat = openChat();
-      chat.conversation.ask('Când?');
-      chat.conversation.ask('Unde?');
+      expect(chat.conversation.ask('Când?')).toBe(true);
+      expect(chat.conversation.ask('Unde?')).toBe(false);
       expect(chat.asked).toHaveLength(1);
       await last(chat.asked).answer();
       chat.conversation.ask('Unde?');
@@ -68,6 +68,19 @@ describe(createConversation, () => {
       conversation.write('Cât cos');
       conversation.ask('Când?');
       expect(conversation.state().draft).toBe('Cât cos');
+    });
+
+    it('asks what the page says, or keeps it in the field while another answer is on its way', () => {
+      const { conversation, asked } = openChat();
+      conversation.askFromPage('Când?');
+      // Somebody pressed the button twice.
+      conversation.askFromPage('Când?');
+      expect(asked).toHaveLength(1);
+      expect(conversation.state().draft).toBe('');
+      conversation.askFromPage('Unde?');
+      expect(conversation.state().draft).toBe('Unde?');
+      conversation.askFromPage('Cât?');
+      expect(conversation.state().draft).toBe('Unde?');
     });
 
     it('can cancel, and send the same question again', async () => {
@@ -146,7 +159,7 @@ describe(createConversation, () => {
     it('goes to the top for who stayed with the question', async () => {
       const { conversation, moves } = await answered();
       expect(conversation.state().below).toBeNull();
-      expect(moves).toStrictEqual(['follow', 'show', 'recover focus']);
+      expect(moves).toStrictEqual(['leave', 'follow', 'show', 'recover focus']);
     });
 
     it('waits below for who scrolled away', async () => {
@@ -155,10 +168,10 @@ describe(createConversation, () => {
       visitor.isFollowing = false;
       await last(asked).answer();
       expect(conversation.state().below).toBe(last(asked).id);
-      expect(moves).toStrictEqual(['follow', 'recover focus']);
+      expect(moves).toStrictEqual(['leave', 'follow', 'recover focus']);
       conversation.showBelow();
       expect(conversation.state().below).toBeNull();
-      expect(moves).toStrictEqual(['follow', 'recover focus', 'show', 'recover focus']);
+      expect(moves).toStrictEqual(['leave', 'follow', 'recover focus', 'show', 'recover focus']);
     });
 
     it('is no longer announced after the visitor scrolls to it', async () => {

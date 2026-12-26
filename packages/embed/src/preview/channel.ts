@@ -9,6 +9,8 @@ export interface Preview {
   isDark: boolean;
   /** Whether the window with the chat is open. */
   isOpen: boolean;
+  /** Whether nobody has asked anything yet. */
+  isNew: boolean;
   /** Where the pictures and the fonts are, such as `/files/`. */
   files: string;
 }

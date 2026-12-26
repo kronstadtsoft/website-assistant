@@ -28,8 +28,13 @@ describe('a ready-made look', () => {
   });
 
   it('takes back everything else', () => {
-    const first = startFrom('standard', OWN);
-    expect(startFrom('standard', startFrom('night', OWN))).toStrictEqual(first);
+    const round: Look = { ...OWN, button: { ...OWN.button, shape: 'round' } };
+    const first = startFrom('standard', round);
+    expect(startFrom('standard', startFrom('night', round))).toStrictEqual(first);
     expect(first).toMatchObject({ mode: 'page', button: { shape: 'words' } });
+  });
+
+  it('brings no button of ours to a website that has its own', () => {
+    expect(startFrom('soft', OWN).button.shape).toBe('none');
   });
 });

@@ -33,6 +33,7 @@ export const settings: Messages['settings'] = {
   suggestions: (most) => `Suggested questions, one on each line, at most ${most}`,
   tooManySuggestions: (most) => `There can be at most ${most} questions.`,
   fallback: 'What it says when it finds no answer',
+  greeting: 'Greeting at the start',
   button: 'Text of the button that opens the chat',
   field: 'Text in the field for the question',
   alsoIn: (language) => `Also answers in: ${language}`,
@@ -44,6 +45,8 @@ export const settings: Messages['settings'] = {
   tooManyOrigins: (most) => `There can be at most ${enCount(most, 'one address', 'addresses')}.`,
   code: 'Put this code into the pages of the site, before </body>:',
   copyCode: 'Copy the code',
+  inPage:
+    'The assistant can also be a part of a page, in place of the button in the corner. Put this element where you want it:',
 
   contactsHelp: 'Visitors get these when the assistant does not know the answer.',
   contact: (number) => `Contact ${number}`,

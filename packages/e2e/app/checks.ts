@@ -18,6 +18,7 @@ export async function expectGoodPage(page: Page, name: string): Promise<void> {
     for (const size of [WIDE, NARROW]) {
       const variant = `${name}, ${colorScheme}, ${size.width}`;
       await page.setViewportSize(size);
+      await atRest(page);
       await page.screenshot({ path: test.info().outputPath(`${variant}.png`), fullPage: true });
       expect(await mistakesOn(page), variant).toStrictEqual([]);
       expect(await pixelsTooWide(page), variant).toBe(0);
@@ -25,6 +26,20 @@ export async function expectGoodPage(page: Page, name: string): Promise<void> {
   }
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize(WIDE);
+}
+
+/** Words that still fade in would count as words that nobody can read. */
+async function atRest(page: Page): Promise<void> {
+  const ended = page.frames().map(async (frame) =>
+    frame.evaluate(async () => {
+      const moving = document
+        .getAnimations()
+        .filter(({ effect }) => effect?.getTiming().iterations !== Infinity);
+      // One that is taken away before its end is over too.
+      await Promise.allSettled(moving.map(async ({ finished }) => finished));
+    }),
+  );
+  await Promise.all(ended);
 }
 
 async function mistakesOn(page: Page): Promise<string[]> {

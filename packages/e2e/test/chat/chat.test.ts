@@ -26,6 +26,80 @@ test('answers with its source, and stays when the visitor goes on', async ({ pag
   await expect(chat.last).toContainText('150 de lei');
 });
 
+test('has everything in reach on a low screen, such as a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 300 });
+  const chat = chatOn(page);
+  await chat.open();
+  await expect(chat.question).toBeInViewport({ ratio: 1 });
+  await chat.inside.getByRole('button', { name: QUESTION }).click();
+  await expect(chat.last).toContainText('150 de lei');
+  await expect(chat.inside.getByRole('button', { name: words.send })).toBeInViewport({ ratio: 1 });
+});
+
+test('stays in what the visitor sees while the keyboard of a phone is open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.reload();
+  const chat = chatOn(page);
+  // Names that the website can use for something of its own.
+  await page.evaluate(() => {
+    for (const name of ['--top', '--seen', '--covered']) {
+      document.documentElement.style.setProperty(name, '80px');
+    }
+  });
+  await chat.open();
+  await expect
+    .poll(async () => page.getByRole('dialog').boundingBox())
+    .toStrictEqual({ x: 0, y: 0, width: 390, height: 700 });
+  // What Safari on an iPhone reports then: the page is pushed up, and the keyboard has the lower half.
+  await page.evaluate(() => {
+    const { visualViewport } = globalThis;
+    Object.defineProperties(visualViewport, { offsetTop: { value: 280 }, height: { value: 320 } });
+    visualViewport?.dispatchEvent(new Event('resize'));
+  });
+  await expect
+    .poll(async () => page.getByRole('dialog').boundingBox())
+    .toStrictEqual({ x: 0, y: 280, width: 390, height: 320 });
+  await expect(chat.question).toBeVisible();
+  await expect(chat.inside.getByText(words.notice)).toBeInViewport();
+});
+
+test('moves nothing for a visitor who asked their device for calm', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Both the page and the chat note what moves in them, from their start.
+  await page.addInitScript(() => {
+    Element.prototype.animate = () => {
+      document.documentElement.dataset['moved'] = 'by a script';
+      throw new Error('This visitor wants no motion.');
+    };
+    for (const kind of ['animationstart', 'transitionrun']) {
+      addEventListener(kind, () => {
+        document.documentElement.dataset['moved'] = 'by a rule';
+      });
+    }
+  });
+  await page.reload();
+  const chat = chatOn(page);
+  await chat.open();
+  await chat.inside.getByRole('button', { name: QUESTION }).click();
+  await expect(chat.last).toContainText('150 de lei');
+  await expect(chat.inside.locator('html')).not.toHaveAttribute('data-moved');
+  await expect(page.locator('html')).not.toHaveAttribute('data-moved');
+});
+
+test('has an edge for a visitor with the high contrast of Windows', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(isMobile || browserName === 'webkit', 'there is no such setting');
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  const chat = chatOn(page);
+  await expect(chat.button).toHaveCSS('border-top-width', '1px');
+  await chat.open();
+  await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '1px');
+});
+
 test('tells programs which answers a model wrote', async ({ page }) => {
   const chat = chatOn(page);
   const answer = chat.last.locator('[itemtype="https://schema.org/Answer"]');

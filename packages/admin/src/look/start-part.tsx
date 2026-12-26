@@ -101,24 +101,27 @@ function Sample({
   onChoose: (look: Look) => void;
 }): ReactNode {
   const { mode, colors, corners, header, questions } = look;
-  const { accent, on, paper, shade, soft } = paletteOf(mode === 'dark' ? darkOf(colors) : colors);
+  const palette = paletteOf(mode === 'dark' ? darkOf(colors) : colors);
+  const { accent, on, bright, paper, shade, soft } = palette;
   const round = corners / SMALLER;
-  const isBubbles = questions === 'bubbles';
+  const isPlain = header === 'plain';
+  const isBubble = questions !== 'headings';
   return (
     <button type="button" className="sample" onClick={() => onChoose(look)}>
       <svg viewBox="0 0 64 48" aria-hidden="true">
-        <rect width="64" height="48" rx={round} fill={paper} />
-        {header === 'accent' && <path d="M0 0h64v11H0z" fill={accent} />}
-        <rect x="6" y="4" width="22" height="3" fill={header === 'accent' ? on : soft} />
+        <rect width="64" height="48" rx={round} fill={isPlain ? paper : accent} />
+        {header === 'light' && <ellipse cx="14" cy="4" rx="22" ry="8" fill={bright} />}
+        <rect x="6" y="4" width="22" height="3" fill={isPlain ? soft : on} />
+        <rect y="11" width="64" height="37" rx={round} fill={paper} />
         <rect
-          x={isBubbles ? QUESTION_X : LEFT}
+          x={isBubble ? QUESTION_X : LEFT}
           y="16"
           width="26"
-          height={isBubbles ? TALL : LOW}
+          height={isBubble ? TALL : LOW}
           rx={round}
-          fill={isBubbles ? accent : soft}
+          fill={isBubble ? accent : soft}
         />
-        <rect x="6" y="27" width="38" height="14" rx={round} fill={shade} />
+        <rect x="6" y="28" width="38" height="13" rx={round} fill={shade} />
       </svg>
       {name}
     </button>

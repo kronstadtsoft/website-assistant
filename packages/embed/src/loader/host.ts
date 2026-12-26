@@ -24,7 +24,7 @@ export interface Host {
 export function createHost(settings: Settings): Host {
   const element = document.createElement('div');
   const root = element.attachShadow({ mode: 'open' });
-  const styles = new CSSStyleSheet();
+  const styles = stylesOf(settings.look);
   root.adoptedStyleSheets = [styles];
   const watcher = new MutationObserver(() => {
     setTimeout(hang, 0);
@@ -34,8 +34,7 @@ export function createHost(settings: Settings): Host {
   dress(settings);
 
   function dress({ look, offset }: Pick<Settings, 'look' | 'offset'>): void {
-    // The rules of the owner are the last ones.
-    styles.replaceSync(LOADER_CSS + look.css);
+    styles.replaceSync(rulesOf(look));
     for (const [name, value] of Object.entries(placeOf(look, offset))) {
       setVariable(name, value);
     }
@@ -79,6 +78,17 @@ export function createHost(settings: Settings): Host {
       element.remove();
     },
   };
+}
+
+export function stylesOf(look: Settings['look']): CSSStyleSheet {
+  const styles = new CSSStyleSheet();
+  styles.replaceSync(rulesOf(look));
+  return styles;
+}
+
+/** The rules of the owner are the last ones. */
+function rulesOf(look: Settings['look']): string {
+  return LOADER_CSS + look.css;
 }
 
 /** Where `loader.css` puts everything. However far from the corner, it stays on the screen. */
