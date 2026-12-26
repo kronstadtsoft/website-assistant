@@ -76,7 +76,11 @@ describe('what is left out of a page', () => {
     ],
     ['the button of a menu', '<button aria-expanded="false">Meniu</button><nav>Acasă</nav>'],
     ['the button of an empty cart', '<button>Coș 0,00 lei</button>'],
+    ['the button of a cart with a number', '<button>Coș 1 produs 0,00 lei</button>'],
     ['the button of a filter', '<button>0 - 100 lei</button>'],
+    ['the button of a filter with words', '<button>Filtrează: 10 lei - 500 lei</button>'],
+    ['the button of a filter in dollars', '<button>Price: $10 to $50</button>'],
+    ['a window that only says so', '<div aria-modal="true"><p>Folosim cookie-uri.</p></div>'],
   ])('is %s', async (_, part) => {
     expect(await textOf(`<div><p>Deschis zilnic.</p>${part}</div>`)).toBe('Deschis zilnic.');
   });
@@ -124,13 +128,22 @@ describe('what stays on a page', () => {
     );
   });
 
-  it.each(['De la 28.00 lei', 'Adaugă în coș 28 lei', '28 lei', '€ 28'])(
+  it.each(['De la 28.00 lei', 'Adaugă în coș 28 lei', '28 lei', '€ 28', 'RON 28.00'])(
     'is the price on the button of a shop: %s',
     async (price) => {
       const page = `<p>Pizza cu ciuperci</p><button><span>${price}</span></button><button>Adaugă</button>`;
       expect(await textOf(page)).toBe(`Pizza cu ciuperci\n${price}`);
     },
   );
+
+  it('is a whole dish that lies in its button, however the page is written', async () => {
+    const about = 'Blat subțire, sos de roșii și mozzarella. '.repeat(8);
+    const page = `<h1>Meniu</h1><p>Livrăm zilnic.</p><button>
+      <h3>Pizza Capricciosa</h3><p>${about}</p>
+      ${' '.repeat(300)}<span>32,00
+      lei</span></button>`;
+    expect(await textOf(page)).toMatch(/# Pizza Capricciosa\n\nBlat subțire[^#]*\n32,00 lei$/u);
+  });
 
   it('is also the first choice when that has a price', async () => {
     const select =

@@ -2,22 +2,41 @@
 import { describe, expect, it } from 'vitest';
 import { textOf } from './website.ts';
 
-const PAGE = '<div aria-hidden="true"><p>Deschis zilnic.</p></div>';
+const TEXT = 'Deschis zilnic, de luni până duminică, între 10 și 22.';
+const PAGE = `<div aria-hidden="true"><p>${TEXT}</p></div>`;
+const WINDOW = '<div role="dialog"><p>Folosim cookie-uri.</p></div>';
 
 describe('a page behind an open window', () => {
   it.each([
-    ['one about cookies', '<div role="dialog"><p>Folosim cookie-uri.</p></div>'],
-    ['one that lies deeper', '<div><div role="alertdialog"><p>Bun venit!</p></div></div>'],
-    ['one of the browser', '<dialog open><p>Bun venit!</p></dialog>'],
-  ])('is read, without the window: %s', async (_, window) => {
-    expect(await textOf(PAGE + window)).toBe('Deschis zilnic.');
+    ['one about cookies', PAGE + WINDOW],
+    ['one that lies deeper', `${PAGE}<div><div role="alertdialog"><p>Bun venit!</p></div></div>`],
+    ['one of the browser', `${PAGE}<dialog open><p>Bun venit!</p></dialog>`],
+    ['one that only says so', `${PAGE}<div aria-modal="true"><p>Bun venit!</p></div>`],
+    ['one that says more than the page', `${PAGE}<p role="dialog">${'Cookie. '.repeat(50)}</p>`],
+    ['one inside the same part as the page', `<div id="app">${PAGE}${WINDOW}</div>`],
+    ['one on a page that is called a drawer', PAGE.replace('<div', '<div class="drawer"') + WINDOW],
+  ])('is read, without the window: %s', async (_, page) => {
+    expect(await textOf(page)).toBe(TEXT);
   });
 
-  it('is read without other windows that are closed', async () => {
-    const closed = '<div class="modal fade" aria-hidden="true"><p>Trimite unui prieten</p></div>';
-    const open = '<div role="dialog"><p>Folosim cookie-uri.</p></div>';
-    expect(await textOf(PAGE + closed + open)).toBe('Deschis zilnic.');
+  it('is read with its header and its footer', async () => {
+    const [header, footer] = ['header', 'footer'].map(
+      (tag) => `<${tag} aria-hidden="true"><p>Sună la ${tag}.</p></${tag}>`,
+    );
+    const text = await textOf(`${header}${PAGE}${footer}${WINDOW}`, true);
+    expect(text).toContain('Sună la header.');
+    expect(text).toContain('Sună la footer.');
   });
+
+  it.each(['mini-cart', 'quick-view', 'modal fade', 'off-canvas'])(
+    'is read without what is closed: %s',
+    async (name) => {
+      const closed = `<div class="${name}" aria-hidden="true"><p>Coșul este gol.</p></div>`;
+      expect(await textOf(PAGE + closed + WINDOW)).toBe(TEXT);
+      // Many websites keep their closed windows in the page, and only a style hides them.
+      expect(await textOf(`<main><p>${TEXT}</p></main>${closed}${WINDOW}`)).toBe(TEXT);
+    },
+  );
 });
 
 describe('a part that nobody sees', () => {

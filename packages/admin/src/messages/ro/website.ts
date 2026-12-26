@@ -76,11 +76,12 @@ export const website = {
     'too large':
       'Pagina are prea mult text. Ce contează din ea se poate scrie ca text, în secțiunea Texte.',
     'no text':
-      'Asistentul nu găsește text în pagină, de exemplu pentru că totul este în imagini. Ce contează se poate scrie ca text, în secțiunea Texte.',
+      'Asistentul nu găsește text în pagină, de exemplu pentru că totul este în imagini sau apare numai în browser. Ce contează se poate scrie ca text, în secțiunea Texte.',
     missing: 'Site-ul trimite la această adresă, dar aici nu este nicio pagină.',
     refused:
       'Site-ul nu lasă asistentul să citească pagina. Cine se ocupă de site poate permite accesul pentru „WebsiteAssistant”.',
-    failed: 'Pagina nu a răspuns la ultima încercare. Asistentul încearcă din nou.',
+    failed:
+      'La ultima încercare, pagina nu a răspuns sau nu s-a încărcat complet. Asistentul încearcă din nou.',
   },
   leftOutBy: (rules: string[]): string =>
     `Pagina este exclusă prin ${rules.length === 1 ? 'regula' : 'regulile'} ${rules.join(', ')}.`,

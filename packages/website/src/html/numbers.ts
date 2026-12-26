@@ -8,15 +8,18 @@ export function isOffer(text: string): boolean {
   return text.search(PRICE) !== -1 && /\p{L}/u.test(text.replaceAll(PRICE, ''));
 }
 
-/** A price with nothing beside it. */
-const ONLY_PRICE = new RegExp(
-  String.raw`^\s*(?:\d[\d.,\s]*${CURRENCY}|[€$£]\s?\d[\d.,]*)\s*$`,
+const AMOUNT = String.raw`(?:(?:(?<!\p{L})(?:lei|ron)|[€$£])\s?\d[\d.,]*|\d[\d.,]*\s?${CURRENCY})`;
+const AMOUNTS = new RegExp(AMOUNT, 'giu');
+/** What a filter asks for, such as "10 - 500 lei". */
+const FROM_TO = new RegExp(
+  String.raw`\d\s?${CURRENCY}?\s*(?:[-\u2013\u2014]|(?<!\p{L})(?:la|to)(?!\p{L}))\s*${AMOUNT}`,
   'iu',
 );
 
 /** Whether a button says what something costs, such as "from 28 lei". The one of an empty cart says 0. */
 export function isPriceTag(text: string): boolean {
-  return /[1-9]/u.test(text) && (isOffer(text) || ONLY_PRICE.test(text));
+  const amounts = text.match(AMOUNTS) ?? [];
+  return amounts.length > 0 && amounts.every((one) => /[1-9]/u.test(one)) && !FROM_TO.test(text);
 }
 
 /** Stands before raised digits until the whole line is there. */

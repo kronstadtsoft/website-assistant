@@ -11,10 +11,15 @@ const MAY_PASS: ReadonlySet<Result> = new Set(['refused', 'failed']);
 /** Nobody knows where these lead, so a page that nobody found may still be behind them. */
 const WITHOUT_LINKS: ReadonlySet<Result> = new Set([...MAY_PASS, 'too large']);
 
+/** An old text that is so many times longer says clearly more. */
+const CLEARLY = 2;
+
 /** What a run got of a page. */
 interface Finished {
   state: Result;
   text: NewText | null;
+  /** The reader could not see all of it now. */
+  isPartial: boolean;
   /** The page that this one names as its original. */
   original: string | null;
 }
@@ -116,8 +121,11 @@ export class RoundPages {
 
   #resultOf(
     page: KnownPage,
-    { state, text, original }: Finished,
+    { state, text, isPartial, original }: Finished,
   ): Pick<ReadPage, 'state' | 'text'> {
+    if (isPartial && saysMore(page, text)) {
+      return { state: 'failed', text: 'old' };
+    }
     if (!text) {
       return { state, text: MAY_PASS.has(state) ? 'old' : 'none' };
     }
@@ -261,6 +269,10 @@ export class RoundPages {
   #wasTried({ tried, tries }: KnownPage): boolean {
     return tried === this.#round.number && tries > 0;
   }
+}
+
+function saysMore({ text: old }: KnownPage, text: NewText | null): boolean {
+  return old !== null && old.letters >= CLEARLY * (text?.body.length ?? 0);
 }
 
 function newPage(url: string, id: string): KnownPage {

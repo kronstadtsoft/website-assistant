@@ -118,7 +118,7 @@ export const PAGE_STATES = [
   /** Such as a picture or a PDF. */
   'not a page',
   'too large',
-  /** Such as a page that is empty until its scripts have run. */
+  /** Such as a page that has only pictures. */
   'no text',
   'missing',
   /** The website turned us away. */

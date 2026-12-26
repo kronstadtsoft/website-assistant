@@ -31,7 +31,7 @@ function many(count: number): FoundPage[] {
 }
 
 /** What a run got of a page. */
-const READ = { state: 'read', text: null, original: null } as const;
+const READ = { state: 'read', text: null, isPartial: false, original: null } as const;
 
 function textOf(body: string): NewText {
   return { title: '', body, hash: body };

@@ -16,8 +16,8 @@ const READ = {
   links: ['https://example.com/desert'],
 };
 
-function browserWith(html: string, url = URL): ReturnType<typeof vi.fn<OpenPage>> {
-  return vi.fn<OpenPage>().mockResolvedValue({ state: 'open', url, html });
+function browserWith(html: string, url: string | null = URL): ReturnType<typeof vi.fn<OpenPage>> {
+  return vi.fn<OpenPage>().mockResolvedValue({ url, html });
 }
 
 describe('a page that is almost empty', () => {
@@ -31,18 +31,49 @@ describe('a page that is almost empty', () => {
     expect(openPage.mock.calls).toStrictEqual([[URL]]);
   });
 
-  it('stays as it was when the browser shows less, or cannot open it', async () => {
-    const less = websitesOf({ [URL]: FEW }, browserWith(EMPTY));
-    const unable = websitesOf({ [URL]: FEW }, async () => ({ state: 'unable' }));
-    const read = { state: 'read', body: 'Comandă online.' };
-    expect(await less.visit.read(URL, false)).toMatchObject(read);
-    expect(await unable.visit.read(URL, false)).toMatchObject(read);
+  it('has only what is there without a browser when that cannot open it', async () => {
+    const openPage = vi.fn<OpenPage>().mockRejectedValue(new Error('no time'));
+    const { visit } = websitesOf({ [URL]: `${FEW}<a href="/a">A</a>` }, openPage);
+    expect(await visit.read(URL, false)).toMatchObject({
+      state: 'read',
+      body: 'Comandă online.\n\nA',
+      links: ['https://example.com/a'],
+      isPartial: true,
+    });
   });
 
-  it('fails when the browser has no time now, so that nobody loses its last text', async () => {
-    const { visit } = websitesOf({ [URL]: FEW }, async () => ({ state: 'busy' }));
-    expect(await visit.read(URL, false)).toStrictEqual({ state: 'failed' });
+  it('keeps the longer text, and the links of both', async () => {
+    const plain = '<p>Sunați-ne oricând doriți.</p><a href="/a">A</a>';
+    const shown = '<nav><a href="/b">B</a><a href="/c">C</a></nav><p>Bun venit!</p>';
+    const { visit } = websitesOf({ [URL]: plain }, browserWith(shown));
+    expect(await visit.read(URL, false)).toMatchObject({
+      body: 'Sunați-ne oricând doriți.\n\nA',
+      links: ['https://example.com/a', 'https://example.com/b', 'https://example.com/c'],
+      isPartial: true,
+    });
   });
+
+  it.each([
+    ['a short text that was ready', '<p>Meniul zilei.</p>', URL, false],
+    ['a short text that was not ready', '<p>Se încarcă…</p>', null, true],
+    ['a long text that was not ready', FULL, null, false],
+    ['nothing', '<div id="root"></div>', URL, true],
+  ])(
+    'says whether there can be more, when the browser shows %s',
+    async (_, html, url, isPartial) => {
+      const { visit } = websitesOf({ [URL]: EMPTY }, browserWith(html, url));
+      const page = await visit.read(URL, false);
+      expect('isPartial' in page).toBe(isPartial);
+    },
+  );
+
+  it.each([`${URL}/`, `${URL}?lang=ro`, `${URL}#sus`])(
+    'is the same one when its script only changed its address to %s',
+    async (url) => {
+      const { visit } = websitesOf({ [URL]: EMPTY }, browserWith(SHOWN, url));
+      expect(await visit.read(URL, false)).toStrictEqual(READ);
+    },
+  );
 
   it('is another one when the browser was led away', async () => {
     const other = 'https://example.com/acasa';

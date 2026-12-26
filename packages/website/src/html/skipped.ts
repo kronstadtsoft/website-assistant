@@ -16,13 +16,14 @@ import {
 } from './elements.ts';
 import { isOffer, isPriceTag } from './numbers.ts';
 import { isOpener } from './openers.ts';
+import { isWindow } from './windows.ts';
 
 /** Nothing in these is text to read. */
-const NEVER = wordsIn('svg math iframe object canvas audio video textarea input datalist dialog');
+const NEVER = wordsIn('svg math iframe object canvas audio video textarea input datalist');
 /** What is struck through does not hold any more, such as an old price. */
 const STRUCK_NAMES = wordsIn('del s strike');
 const STRUCK = /(?:^|;)\s*text-decoration(?:-line)?\s*:[^;]*\bline-through\b/iu;
-const ROLES = wordsIn('search dialog alertdialog menu menubar progressbar');
+const ROLES = wordsIn('search menu menubar progressbar');
 /** In a form these answer whoever fills it in. Elsewhere they can tell everybody "No delivery in December". */
 const ANSWERS = wordsIn('alert status');
 
@@ -52,6 +53,7 @@ export function isSkipped(element: Element, opened: ReadonlySet<Element>): boole
     NEVER.has(element.tagName) ||
     isStruck(element) ||
     ROLES.has(roleOf(element)) ||
+    isWindow(element) ||
     isForWhoFillsIn(element) ||
     isByVisitors(element) ||
     isOnlyPressed(element) ||
@@ -73,23 +75,25 @@ function isForWhoFillsIn(element: Element): boolean {
   return isForThem && aroundOf(element).some((one) => one.tagName === 'form');
 }
 
-/** Also when only some of the options in it have prices. What is free is said beside them. */
-function isPriced(choice: Element): boolean {
-  const { words, options } = ownOf(choice);
-  return isOffer(words) || options.some((option) => isOffer(ownOf(option).words));
-}
-
 /** In letters. A choice has a short name. */
 const SHORT = 200;
+/** Some shops and restaurants put all that they say of a product into its button. */
+const LONG = 2000;
 
-/** What does not belong to another choice in it. Many words are none. */
-function ownOf(choice: Element): { words: string; options: Element[] } {
+/** Also when only some of the options in it have prices. What is free is said beside them. */
+function isPriced(choice: Element): boolean {
+  const { words, options } = ownOf(choice, SHORT);
+  return isOffer(words) || options.some((option) => isOffer(ownOf(option, SHORT).words));
+}
+
+/** What does not belong to another choice in it. More than `most` letters are none. */
+function ownOf(choice: Element, most: number): { words: string; options: Element[] } {
   let words = '';
   const options: Element[] = [];
   const waiting = choice.childNodes.toReversed();
   for (let node = waiting.pop(); node; node = waiting.pop()) {
     if (isText(node)) {
-      words += words.length > SHORT ? '' : node.value;
+      words += words.length > most ? '' : node.value.replaceAll(/\s+/gu, ' ');
     } else if (isElement(node) && node.tagName === 'option') {
       options.push(node);
     } else if (isElement(node) && node.tagName !== 'label') {
@@ -98,7 +102,7 @@ function ownOf(choice: Element): { words: string; options: Element[] } {
       }
     }
   }
-  return { words: words.length > SHORT ? '' : words, options };
+  return { words: words.length > most ? '' : words, options };
 }
 
 function isByVisitors(element: Element): boolean {
@@ -139,6 +143,6 @@ function isOnlyPressed(element: Element): boolean {
   const href = hrefOf(element);
   const isJump =
     href.startsWith('#') && [href, ...namesOf(element)].some((name) => JUMP.test(name));
-  const isButton = element.tagName === 'button' && !isPriceTag(ownOf(element).words);
+  const isButton = element.tagName === 'button' && !isPriceTag(ownOf(element, LONG).words);
   return (isJump || isButton) && !isOpener(element);
 }

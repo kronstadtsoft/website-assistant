@@ -1,5 +1,5 @@
 // Opens a page in a browser at Cloudflare (Browser Run), so that its scripts can write what visitors see.
-import { type OpenPage, READER_NAME } from '@website-assistant/website';
+import { bytesWithin, type OpenPage, READER_NAME } from '@website-assistant/website';
 import { z } from 'zod';
 import { inTime } from './in-time.ts';
 
@@ -13,7 +13,8 @@ const TRIES = 3;
 const LONGEST_WAIT = 15;
 const OK = 200;
 const TOO_MANY = 429;
-const BROKEN = 500;
+/** Of the whole answer. Two pages are read at the same time, and a Worker has 128 MB. */
+const MOST_BYTES = 5_000_000;
 
 /** What it needs of the binding. */
 export interface BrowserRun {
@@ -30,43 +31,43 @@ export interface BrowserRun {
   ) => Promise<Response>;
 }
 
+/** When a page was not ready in time, it does not say where that came from. */
 const Shown = z.object({
   result: z.string(),
-  meta: z.object({ status: z.literal(OK), finalUrl: z.string().optional() }),
+  meta: z.object({ status: z.literal(OK).optional(), finalUrl: z.url().optional() }),
 });
 
 type Pause = (ms: number) => Promise<unknown>;
 
 export function openPageWith(browser: BrowserRun, pause: Pause): OpenPage {
   return async (url) => {
-    const answer = await askInTurn(browser, url, pause).catch(() => null);
-    if (!answer || answer.status === TOO_MANY || answer.status >= BROKEN) {
-      return { state: 'busy' };
-    }
-    const shown = Shown.safeParse(await answer.json().catch(() => null));
-    if (!shown.success) {
-      return { state: 'unable' };
-    }
-    const { result, meta } = shown.data;
-    return { state: 'open', url: meta.finalUrl ?? url, html: result };
+    const bytes = await inTime(TOGETHER, async (signal) => {
+      const { body } = await askInTurn(browser, url, { pause, signal });
+      return bytesWithin(body, MOST_BYTES);
+    });
+    const answer: unknown = JSON.parse(new TextDecoder().decode(bytes ?? undefined));
+    const { result, meta } = Shown.parse(answer);
+    return { html: result, url: meta.finalUrl ?? null };
   };
 }
 
 /** Waits for its turn when the browser says for how long. */
-async function askInTurn(browser: BrowserRun, url: string, pause: Pause): Promise<Response> {
-  return inTime(TOGETHER, async (signal) => {
-    let answer = await ask(browser, url);
-    for (let tries = 1; tries < TRIES && answer.status === TOO_MANY; tries += 1) {
-      const wait = Number(answer.headers.get('retry-after') ?? 0);
-      if (wait <= 0 || wait > LONGEST_WAIT) {
-        break;
-      }
-      await pause(wait * SECOND);
-      signal.throwIfAborted();
-      answer = await ask(browser, url);
+async function askInTurn(
+  browser: BrowserRun,
+  url: string,
+  { pause, signal }: { pause: Pause; signal: AbortSignal },
+): Promise<Response> {
+  let answer = await ask(browser, url);
+  for (let tries = 1; tries < TRIES && answer.status === TOO_MANY; tries += 1) {
+    const wait = Number(answer.headers.get('retry-after') ?? 0);
+    if (wait <= 0 || wait > LONGEST_WAIT) {
+      break;
     }
-    return answer;
-  });
+    await pause(wait * SECOND);
+    signal.throwIfAborted();
+    answer = await ask(browser, url);
+  }
+  return answer;
 }
 
 async function ask(browser: BrowserRun, url: string): Promise<Response> {
