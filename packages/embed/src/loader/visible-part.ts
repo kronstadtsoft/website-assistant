@@ -7,14 +7,14 @@ export function followVisiblePart(element: HTMLElement): void {
 
   function measure({ offsetTop, height, scale }: VisualViewport): void {
     // Who makes everything larger with two fingers wants to look around in the window.
-    const isWhole = scale > 1;
+    const isEnlarged = scale > 1;
     // Which of the two is as high as the screen depends on how old the page is.
     const { body, documentElement, compatMode } = document;
     const { clientHeight } = compatMode === 'BackCompat' ? body : documentElement;
     const covered = clientHeight - offsetTop - height;
     const sizes = { top: offsetTop, seen: height, covered: Math.max(0, covered) };
     for (const [name, size] of Object.entries(sizes)) {
-      element.style.setProperty(`--${name}`, isWhole ? null : `${size}px`);
+      element.style.setProperty(`--sa-${name}`, isEnlarged ? null : `${size}px`);
     }
   }
 

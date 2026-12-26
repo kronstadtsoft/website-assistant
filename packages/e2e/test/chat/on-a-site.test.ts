@@ -161,6 +161,36 @@ test('our button is there while the page hides its own place', async ({ place, p
   await expect(button).toBeVisible();
 });
 
+test('our button is there while the place is in an accordion without height', async ({
+  place,
+  page,
+}) => {
+  await place.makeSite('with texts');
+  await page.goto(place.addresses.site);
+  const { button, arrived } = chatOn(page);
+  await button.waitFor();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<div id="answer" style="height: 0; overflow: hidden"><website-assistant></website-assistant></div>',
+    );
+  });
+  const answer = page.locator('#answer');
+  await expect(button).toBeVisible();
+  await button.click();
+  await arrived();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await answer.evaluate((element) => {
+    element.style.height = 'auto';
+  });
+  await expect(button).toBeHidden();
+  await answer.evaluate((element) => {
+    element.style.height = '0';
+  });
+  await expect(button).toBeVisible();
+});
+
 test('the page stays usable when it gets a place while the window is open', async ({
   place,
   page,

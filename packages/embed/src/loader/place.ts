@@ -11,6 +11,8 @@ import { themeOfPage } from './theme.ts';
 const NAME = 'website-assistant';
 /** The chat starts to load when it is this near to what the visitor sees. */
 const NEAR = '400px';
+/** The smallest part of it that counts. So the browser says also when an accordion closes and leaves no part of it. */
+const PART = 0.001;
 
 export function definePlace(settings: Settings, assistant: Assistant): void {
   class PlaceElement extends HTMLElement implements Place {
@@ -46,7 +48,7 @@ export function definePlace(settings: Settings, assistant: Assistant): void {
           // What `<details>` hides keeps its size.
           assistant.placeChanged(this);
         },
-        { rootMargin: NEAR },
+        { rootMargin: NEAR, threshold: [0, PART] },
       );
     }
 
@@ -70,7 +72,7 @@ export function definePlace(settings: Settings, assistant: Assistant): void {
     }
 
     isShown(): boolean {
-      return this.checkVisibility();
+      return this.checkVisibility({ visibilityProperty: true }) && !isInClosedBox(this);
     }
 
     open(): void {
@@ -88,4 +90,14 @@ export function definePlace(settings: Settings, assistant: Assistant): void {
     }
   }
   customElements.define(NAME, PlaceElement);
+}
+
+/** Many accordions close by taking away the height of a box. What is in the box keeps its own. */
+function isInClosedBox({ parentElement: box }: Element): boolean {
+  // What the body hides is for the whole page, however high the body is.
+  if (!box || box === document.body) {
+    return false;
+  }
+  const isClosed = box.clientHeight === 0 && getComputedStyle(box).overflowY !== 'visible';
+  return isClosed || isInClosedBox(box);
 }

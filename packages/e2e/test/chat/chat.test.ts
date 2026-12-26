@@ -38,8 +38,18 @@ test('has everything in reach on a low screen, such as a phone on its side', asy
 
 test('stays in what the visitor sees while the keyboard of a phone is open', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
+  await page.reload();
   const chat = chatOn(page);
+  // Names that the website can use for something of its own.
+  await page.evaluate(() => {
+    for (const name of ['--top', '--seen', '--covered']) {
+      document.documentElement.style.setProperty(name, '80px');
+    }
+  });
   await chat.open();
+  await expect
+    .poll(async () => page.getByRole('dialog').boundingBox())
+    .toStrictEqual({ x: 0, y: 0, width: 390, height: 700 });
   // What Safari on an iPhone reports then: the page is pushed up, and the keyboard has the lower half.
   await page.evaluate(() => {
     const { visualViewport } = globalThis;
