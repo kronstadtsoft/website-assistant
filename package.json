@@ -7,7 +7,7 @@
   "engines": {
     "node": ">=26"
   },
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "pnpm --filter @website-assistant/cloudflare dev",
     "go-live": "pnpm -s --filter @website-assistant/cloudflare go-live",
