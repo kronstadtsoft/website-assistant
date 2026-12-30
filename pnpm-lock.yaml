@@ -363,8 +363,8 @@ importers:
         version: 11.3.0
     devDependencies:
       '@fontsource-variable/figtree':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -791,8 +791,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/figtree@5.3.1':
-    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
+  '@fontsource-variable/figtree@6.0.0':
+    resolution: {integrity: sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw==}
 
   '@hexagon/base64@1.1.28':
     resolution: {integrity: sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==}
@@ -2727,7 +2727,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/figtree@5.3.1': {}
+  '@fontsource-variable/figtree@6.0.0': {}
 
   '@hexagon/base64@1.1.28': {}
 
